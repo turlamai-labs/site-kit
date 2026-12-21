@@ -2,7 +2,7 @@
 
 Migrate one family site to site-kit. Do this per repo, in order, with verification
 gates after every step. Reference implementation: `~/Codes/fulcrum/site` (product
-with installers) and `~/Codes/termpilot/site` (rebuilt page). Kit: `~/Codes/site-kit`
+with installers) and `~/Codes/patchbay/site` (rebuilt page). Kit: `~/Codes/site-kit`
 (read `dist/family.css` for available components, `template/index.html` for the
 canonical skeleton, `docs/SITE-MIGRATION-PLAYBOOK.md` is this file).
 
