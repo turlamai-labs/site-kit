@@ -92,8 +92,8 @@
       "installer": false
     },
     {
-      "repo": "turlamai/flashpilot",
-      "url": "https://flashpilot.jrtx.site",
+      "repo": "turlamai/crucible",
+      "url": "https://crucible.jrtx.site",
       "kind": "framework",
       "installer": true
     },
