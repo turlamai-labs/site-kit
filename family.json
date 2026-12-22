@@ -159,6 +159,12 @@
       "url": "https://iris.jrtx.site",
       "kind": "product",
       "installer": false
+    },
+    {
+      "repo": "turlamai/netsmith",
+      "url": "https://netsmith.jrtx.site",
+      "kind": "product",
+      "installer": false
     }
   ]
 }
