@@ -153,6 +153,12 @@
       "url": "https://postly.jrtx.site",
       "kind": "product",
       "installer": false
+    },
+    {
+      "repo": "turlamai/iris",
+      "url": "https://iris.jrtx.site",
+      "kind": "product",
+      "installer": false
     }
   ]
 }
