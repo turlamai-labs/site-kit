@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { buildRelease, parseAssetListing, parsePath, releaseFromApi, releaseFromManifest } from '../edge/worker.js';
+import { buildRelease, listingFromApi, parseAssetListing, parsePath, releaseFromApi, releaseFromManifest } from '../edge/worker.js';
 
 const ORIGIN = 'https://dl.jrtx.site';
 
@@ -97,6 +97,19 @@ test('releaseFromApi rewrites GitHub asset URLs to the edge', () => {
         name: 'glaze-0.19.0-windows-x64.msi', size: 10,
         browser_download_url: 'https://dl.jrtx.site/turlamai/glaze/releases/download/v0.19.0/glaze-0.19.0-windows-x64.msi'
     }]);
+});
+
+test('listingFromApi keeps this repository\'s assets with their ids', () => {
+    const listing = listingFromApi({
+        tag_name: 'v0.4.0',
+        assets: [
+            { name: 'gptp-studio-0.4.0-linux-x64.zip', size: 10, id: 736021606,
+              browser_download_url: 'https://github.com/turlamai/gptp-studio/releases/download/v0.4.0/gptp-studio-0.4.0-linux-x64.zip' },
+            { name: 'foreign.zip', size: 10, id: 1, browser_download_url: 'https://example.com/foreign.zip' }
+        ]
+    }, 'gptp-studio');
+    assert.deepEqual(listing, [{ name: 'gptp-studio-0.4.0-linux-x64.zip', size: 10, id: 736021606 }]);
+    assert.deepEqual(listingFromApi({ tag_name: 'x' }, 'gptp-studio'), []);
 });
 
 // Shape of GitHub's releases/expanded_assets fragment, with the parts that
