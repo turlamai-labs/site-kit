@@ -496,19 +496,46 @@ async function handleAssetAnonymous(request, ctx, repo, tag, file, origin) {
     return asset;
 }
 
+// The family websites read release metadata from the browser on another
+// origin, so every answer carries CORS headers and a preflight (sent because
+// the websites ask for a JSON Accept header) is answered directly.
+function preflight() {
+    return new Response(null, {
+        status: 204,
+        headers: {
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+            'Access-Control-Allow-Headers': 'Accept, Range, If-None-Match',
+            'Access-Control-Max-Age': '86400'
+        }
+    });
+}
+
+// A response taken from the cache has read-only headers, so the headers are
+// copied into a new response instead of being written onto the cached one.
+export function cors(response) {
+    const headers = new Headers(response.headers);
+    headers.set('Access-Control-Allow-Origin', '*');
+    headers.set('Access-Control-Expose-Headers', 'Content-Length, Content-Range, Content-Disposition, ETag');
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
 export default {
     async fetch(request, env, ctx) {
         const url = new URL(request.url);
-        if (url.pathname === '/') return text(200, 'jrtx.site download edge\n');
+        if (request.method === 'OPTIONS') return preflight();
+        if (url.pathname === '/') return cors(text(200, 'jrtx.site download edge\n'));
         if (request.method !== 'GET' && request.method !== 'HEAD') {
-            return text(405, 'method not allowed');
+            return cors(text(405, 'method not allowed'));
         }
         const route = parsePath(url.pathname);
-        if (!route) return text(404, 'not found');
+        if (!route) return cors(text(404, 'not found'));
         const token = env.GITHUB_TOKEN || '';
-        if (route.kind === 'latest') return handleLatest(request, ctx, route.repo, url.origin, token);
-        return token
-            ? handleAssetApi(request, ctx, token, route.repo, route.tag, route.file, url.origin)
-            : handleAssetAnonymous(request, ctx, route.repo, route.tag, route.file, url.origin);
+        const response = route.kind === 'latest'
+            ? await handleLatest(request, ctx, route.repo, url.origin, token)
+            : token
+                ? await handleAssetApi(request, ctx, token, route.repo, route.tag, route.file, url.origin)
+                : await handleAssetAnonymous(request, ctx, route.repo, route.tag, route.file, url.origin);
+        return cors(response);
     }
 };

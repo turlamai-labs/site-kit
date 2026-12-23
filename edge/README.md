@@ -17,7 +17,10 @@ Only release assets of the `turlamai` owner are served; every other path is a
 and caches the bytes.
 
 `dist/family.js` asks this edge first and falls back to the GitHub API when the
-edge is unreachable or has no usable release for a repository.
+edge is unreachable or has no usable release for a repository. Because that
+request comes from the browser on another origin, every answer of the edge
+carries CORS headers and answers the preflight directly; without them the
+browser drops the answer and every visitor silently falls back to GitHub.
 
 Integrity is unchanged. Update manifests are Ed25519-signed and list a SHA256
 for every artifact, so the applications verify what they download no matter

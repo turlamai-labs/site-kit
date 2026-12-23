@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { buildRelease, listingFromApi, parseAssetListing, parsePath, releaseFromApi, releaseFromManifest } from '../edge/worker.js';
+import worker, { buildRelease, cors, listingFromApi, parseAssetListing, parsePath, releaseFromApi, releaseFromManifest } from '../edge/worker.js';
 
 const ORIGIN = 'https://dl.jrtx.site';
 
@@ -156,4 +156,44 @@ test('buildRelease lists every asset and prefers manifest metadata where present
     const dmg = release.assets[0]; // not an updater artifact: listed, no manifest metadata
     assert.equal(dmg.size, 36300000);
     assert.equal(dmg.sha256, undefined);
+});
+
+// The websites call the edge from another origin, so a browser checks CORS on
+// every answer and sends a preflight for the Accept header first.
+const ctx = { waitUntil() {} };
+
+test('a preflight is answered without touching GitHub', async () => {
+    const request = new Request('https://dl.jrtx.site/turlamai/fulcrum/releases/latest.json', {
+        method: 'OPTIONS',
+        headers: { Origin: 'https://fulcrum.jrtx.site', 'Access-Control-Request-Method': 'GET', 'Access-Control-Request-Headers': 'accept' }
+    });
+    const response = await worker.fetch(request, {}, ctx);
+    assert.equal(response.status, 204);
+    assert.equal(response.headers.get('Access-Control-Allow-Origin'), '*');
+    assert.match(response.headers.get('Access-Control-Allow-Methods'), /GET/);
+    assert.match(response.headers.get('Access-Control-Allow-Headers').toLowerCase(), /accept/);
+});
+
+test('every answer carries the CORS header a browser needs', async () => {
+    const health = await worker.fetch(new Request('https://dl.jrtx.site/', { headers: { Origin: 'https://fulcrum.jrtx.site' } }), {}, ctx);
+    assert.equal(health.status, 200);
+    assert.equal(health.headers.get('Access-Control-Allow-Origin'), '*');
+
+    const missing = await worker.fetch(new Request('https://dl.jrtx.site/other/thing'), {}, ctx);
+    assert.equal(missing.status, 404);
+    assert.equal(missing.headers.get('Access-Control-Allow-Origin'), '*');
+
+    const wrongMethod = await worker.fetch(new Request('https://dl.jrtx.site/turlamai/fulcrum/releases/latest.json', { method: 'POST' }), {}, ctx);
+    assert.equal(wrongMethod.status, 405);
+    assert.equal(wrongMethod.headers.get('Access-Control-Allow-Origin'), '*');
+});
+
+test('a cached response with read-only headers still gets the CORS header', async () => {
+    // A fetched response has immutable headers, like one read from the Workers cache.
+    const cached = await fetch('data:application/json,{"tag_name":"v1"}');
+    assert.throws(() => cached.headers.set('Access-Control-Allow-Origin', '*'));
+    const response = cors(cached);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('Access-Control-Allow-Origin'), '*');
+    assert.deepEqual(await response.json(), { tag_name: 'v1' });
 });
