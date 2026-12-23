@@ -1,0 +1,146 @@
+// Unit tests for the pure parts of edge/worker.js (no Workers runtime needed).
+// Run: node --test tests/edge.test.mjs
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { buildRelease, parseAssetListing, parsePath, releaseFromApi, releaseFromManifest } from '../edge/worker.js';
+
+const ORIGIN = 'https://dl.jrtx.site';
+
+function signedManifest(payload) {
+    return { payload: Buffer.from(JSON.stringify(payload)).toString('base64') };
+}
+
+const FULCRUM = signedManifest({
+    application_id: 'site.jrtx.fulcrum',
+    channel: 'stable',
+    version: '0.20.0',
+    published_at: '2026-12-22T14:31:26Z',
+    artifacts: [
+        {
+            platform: 'windows', architecture: 'x64', installer: 'msi', size: 58825578,
+            sha256: 'c0f5'.repeat(16),
+            url: 'https://github.com/turlamai/fulcrum/releases/download/v0.20.0/fulcrum-0.20.0-windows-x64.msi'
+        },
+        {
+            // Updater artifacts only: the macOS installer (dmg) is not in it.
+            platform: 'macos', architecture: 'arm64', installer: 'zip', size: 33827539,
+            sha256: 'e150'.repeat(16),
+            url: 'https://github.com/turlamai/fulcrum/releases/download/v0.20.0/fulcrum-0.20.0-macos-arm64.zip'
+        },
+        // Foreign owner: never republished through this edge.
+        {
+            platform: 'linux', architecture: 'x64', installer: 'appimage', size: 1,
+            url: 'https://github.com/other/fulcrum/releases/download/v0.20.0/x.AppImage'
+        }
+    ]
+});
+
+test('parsePath accepts the three supported shapes', () => {
+    assert.deepEqual(parsePath('/turlamai/fulcrum/releases/latest.json'), { kind: 'latest', repo: 'fulcrum' });
+    assert.deepEqual(
+        parsePath('/turlamai/fulcrum/releases/download/v0.20.0/a.msi'),
+        { kind: 'asset', repo: 'fulcrum', tag: 'v0.20.0', file: 'a.msi' }
+    );
+    assert.deepEqual(
+        parsePath('/turlamai/fulcrum/releases/latest/download/update-manifest.json'),
+        { kind: 'asset', repo: 'fulcrum', tag: null, file: 'update-manifest.json' }
+    );
+});
+
+test('parsePath rejects everything that is not an owner release asset', () => {
+    for (const path of [
+        '/', '/other/fulcrum/releases/download/v1/a.msi', '/turlamai/fulcrum/archive/refs/heads/main.zip',
+        '/turlamai/fulcrum/releases/download/../a.msi', '/turlamai/fulcrum/releases/download/a/..',
+        '/turlamai/../releases/latest.json', '/turlamai/fulcrum/releases/download/v1/a b.msi',
+        '/turlamai/fulcrum/raw/main/x.md', '/turlamai'
+    ]) {
+        assert.equal(parsePath(path), null, path);
+    }
+});
+
+test('releaseFromManifest maps the signed manifest to the GitHub API release shape', () => {
+    const release = releaseFromManifest(FULCRUM, 'fulcrum', ORIGIN);
+    assert.equal(release.tag_name, 'v0.20.0');
+    assert.equal(release.draft, false);
+    assert.equal(release.prerelease, false);
+    assert.deepEqual(release.assets.map((a) => a.name), [
+        'fulcrum-0.20.0-windows-x64.msi', 'fulcrum-0.20.0-macos-arm64.zip'
+    ]);
+    assert.equal(
+        release.assets[0].browser_download_url,
+        'https://dl.jrtx.site/turlamai/fulcrum/releases/download/v0.20.0/fulcrum-0.20.0-windows-x64.msi'
+    );
+    assert.equal(release.assets[0].size, 58825578);
+    assert.equal(release.assets[0].sha256, 'c0f5'.repeat(16));
+});
+
+test('releaseFromManifest refuses unusable or non-stable manifests', () => {
+    assert.equal(releaseFromManifest({ payload: '***' }, 'fulcrum', ORIGIN), null);
+    assert.equal(releaseFromManifest({ schema: 1 }, 'fulcrum', ORIGIN), null);
+    assert.equal(releaseFromManifest(signedManifest({ channel: 'beta', artifacts: [] }), 'fulcrum', ORIGIN), null);
+    // A manifest of another repository must not be republished under this one.
+    assert.equal(releaseFromManifest(FULCRUM, 'taskly', ORIGIN), null);
+});
+
+test('releaseFromApi rewrites GitHub asset URLs to the edge', () => {
+    const release = releaseFromApi({
+        tag_name: 'v0.19.0', draft: false, prerelease: false, name: 'Glaze 0.19.0',
+        assets: [
+            { name: 'glaze-0.19.0-windows-x64.msi', size: 10,
+              browser_download_url: 'https://github.com/turlamai/glaze/releases/download/v0.19.0/glaze-0.19.0-windows-x64.msi' },
+            { name: 'foreign.zip', size: 10, browser_download_url: 'https://example.com/foreign.zip' }
+        ]
+    }, 'glaze', ORIGIN);
+    assert.equal(release.tag_name, 'v0.19.0');
+    assert.deepEqual(release.assets, [{
+        name: 'glaze-0.19.0-windows-x64.msi', size: 10,
+        browser_download_url: 'https://dl.jrtx.site/turlamai/glaze/releases/download/v0.19.0/glaze-0.19.0-windows-x64.msi'
+    }]);
+});
+
+// Shape of GitHub's releases/expanded_assets fragment, with the parts that
+// must be ignored (source archive, another tag) mixed in.
+const LISTING_HTML = [
+    '<a href="/turlamai/fulcrum/archive/refs/tags/v0.20.0.zip">Source code</a>',
+    '<li><div><a href="/turlamai/fulcrum/releases/download/v0.20.0/fulcrum-0.20.0-macos-arm64.dmg" rel="nofollow">',
+    '<span class="text-bold">fulcrum-0.20.0-macos-arm64.dmg</span></a></div>',
+    '<div><span class="color-fg-muted text-right">36.3 MB</span></div></li>',
+    '<li><div><a href="/turlamai/fulcrum/releases/download/v0.20.0/fulcrum-0.20.0-windows-x64.msi" rel="nofollow">',
+    '</a></div><div><span class="color-fg-muted text-right">56.1 MB</span></div></li>',
+    '<li><div><a href="/turlamai/fulcrum/releases/download/v0.20.0/SHA256SUMS" rel="nofollow"></a></div>',
+    '<div><span class="color-fg-muted text-right">1.2 KB</span></div></li>',
+    '<li><div><a href="/turlamai/fulcrum/releases/download/v0.20.0/update-manifest.json" rel="nofollow"></a></div></li>',
+    '<a href="/turlamai/fulcrum/releases/download/v0.19.0/fulcrum-0.19.0-windows-x64.msi">old</a>'
+].join('');
+
+test('parseAssetListing keeps only this release, in order, with displayed sizes', () => {
+    assert.deepEqual(parseAssetListing(LISTING_HTML, 'fulcrum', 'v0.20.0'), [
+        { name: 'fulcrum-0.20.0-macos-arm64.dmg', size: 36300000 },
+        { name: 'fulcrum-0.20.0-windows-x64.msi', size: 56100000 },
+        { name: 'SHA256SUMS', size: 1200 },
+        { name: 'update-manifest.json', size: 0 }
+    ]);
+});
+
+test('buildRelease lists every asset and prefers manifest metadata where present', () => {
+    const manifestRelease = releaseFromManifest(FULCRUM, 'fulcrum', ORIGIN);
+    const release = buildRelease('v0.20.0', parseAssetListing(LISTING_HTML, 'fulcrum', 'v0.20.0'),
+        manifestRelease, 'fulcrum', ORIGIN);
+    assert.equal(release.tag_name, 'v0.20.0');
+    assert.equal(release.published_at, '2026-12-22T14:31:26Z');
+    assert.deepEqual(release.assets.map((a) => a.name), [
+        'fulcrum-0.20.0-macos-arm64.dmg', 'fulcrum-0.20.0-windows-x64.msi', 'SHA256SUMS', 'update-manifest.json'
+    ]);
+    const msi = release.assets[1];
+    assert.equal(msi.size, 58825578); // exact manifest size beats the rounded listing value
+    assert.equal(msi.sha256, 'c0f5'.repeat(16));
+    assert.equal(msi.platform, 'windows');
+    assert.equal(
+        msi.browser_download_url,
+        'https://dl.jrtx.site/turlamai/fulcrum/releases/download/v0.20.0/fulcrum-0.20.0-windows-x64.msi'
+    );
+    const dmg = release.assets[0]; // not an updater artifact: listed, no manifest metadata
+    assert.equal(dmg.size, 36300000);
+    assert.equal(dmg.sha256, undefined);
+});
