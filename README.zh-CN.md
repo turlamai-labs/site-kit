@@ -20,6 +20,8 @@ template/
 sync.sh        把 dist 资产同步进目标仓库的站点目录
 check-site.py  按 kit 契约 lint 一个站点目录
 family.json    全家族站点清单:仓库、URL、类型、有无安装包
+edge/          dl.jrtx.site 的下载转发节点:一个 Cloudflare Worker,
+               把 GitHub 发行版文件缓存到离访客更近的位置(见 edge/README.md)
 .github/workflows/drift-check.yml  每周全族审计,漂移开 issue
 ```
 
@@ -42,6 +44,10 @@ family.json    全家族站点清单:仓库、URL、类型、有无安装包
 - 下载:`<script type="application/json" id="kit-download">` 声明仓库与资产命名模式。解析器永远不给未知平台默认 macOS;解析不出就回落 Releases 页。
 - 语言:手动选择优先,否则跟随浏览器语言;`languagechange` 实时生效。
 - 字体与全部资产自托管。禁止引用 Google Fonts 与任何 CDN。
+
+## 下载转发节点
+
+国内访问 github.com 很慢或无法访问，所以解析器先请求家族自己的 `dl.jrtx.site`，失败时再回落到 GitHub API。这个节点是一个很小的 Cloudflare Worker，只做转发和缓存；GitHub 仍然是唯一的发布位置。部署步骤、验证方法和全族同步见 [edge/README.md](edge/README.md)。
 
 ## 版本
 

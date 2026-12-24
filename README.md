@@ -20,6 +20,8 @@ template/
 sync.sh        copy dist assets into a target repo's site directory
 check-site.py  lint one site directory against the kit contract
 family.json    every family site: repo, URL, kind, installer flag
+edge/          download edge behind dl.jrtx.site: a Cloudflare Worker that
+               caches GitHub release assets closer to visitors (see edge/README.md)
 .github/workflows/drift-check.yml  weekly family audit, opens an issue on drift
 ```
 
@@ -42,6 +44,10 @@ Then rework the site's `index.html` onto the template skeleton (nav / hero / fea
 - Downloads: `<script type="application/json" id="kit-download">` with the repo and asset naming patterns. The resolver never defaults an unknown platform to macOS; unresolvable CTAs fall back to the Releases page.
 - Language: stored override wins, otherwise the browser locale; `languagechange` is honored live.
 - Fonts and all assets are self-hosted. Never reference Google Fonts or any CDN.
+
+## Download edge
+
+github.com is slow or unreachable from mainland China, so the resolver asks the family's own `dl.jrtx.site` first and falls back to the GitHub API. The edge is a small Cloudflare Worker that forwards and caches release assets; GitHub stays the only place releases are published to. Setup, verification and the family roll-out are in [edge/README.md](edge/README.md).
 
 ## Versioning
 

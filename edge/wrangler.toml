@@ -1,0 +1,9 @@
+# Cloudflare Worker behind dl.jrtx.site. Deployed by
+# .github/workflows/deploy-edge.yml; see edge/README.md.
+name = "jrtx-download-edge"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+routes = [
+  { pattern = "dl.jrtx.site", custom_domain = true }
+]
