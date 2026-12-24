@@ -8,12 +8,17 @@
 //   /turlamai/<repo>/releases/download/<tag>/<file>   (and .../latest/download/<file>)
 //       Streams the GitHub release asset and caches it at the Cloudflare edge.
 //
+// OWNER is the stable edge namespace that every site and updater ships. The
+// GitHub-side owner/name is resolved through the GitHub API once a day per
+// repository (following GitHub's own redirect), so an account rename or a
+// repository transfer never breaks the mirror and no URL has to be redeployed.
+//
 // GitHub throttles anonymous requests that arrive from Cloudflare's shared
 // addresses (HTTP 429/403), so the edge authenticates with a read-only token
 // (secret GITHUB_TOKEN) and talks to the GitHub API; asset bytes still come
 // from GitHub's release CDN through the signed URL the API hands out.
-// Without a token the edge falls back to anonymous github.com requests, which
-// work but are unreliable.
+// Without a token (or when the token may not read a repository) the edge falls
+// back to anonymous github.com requests, which work but are unreliable.
 //
 // Integrity is not the edge's job: update manifests are Ed25519-signed and
 // carry a SHA256 per artifact, so clients verify whatever they download.
@@ -24,9 +29,13 @@ const API = 'https://api.github.com';
 const ASSET_TTL = 60 * 60 * 24 * 30; // versioned assets are immutable
 const LATEST_TTL = 60 * 5; // "latest" pointers move on every release
 const TAG_TTL = 60 * 60 * 24; // a published tag's asset list does not change
+const CANON_TTL = 60 * 60 * 24; // canonical owner/name of a repository
 const MANIFEST_NAMES = ['update-manifest.json', 'update-stable.json'];
 const SEGMENT = /^[A-Za-z0-9._+-]+$/;
 const METADATA_TIMEOUT_MS = 8000;
+// repo -> { slug, status }: GitHub-side "owner/name" and the API status the
+// configured token got for that repository (200 = token may read it).
+const CANON = {};
 
 // ---- pure helpers (unit-tested in tests/edge.test.mjs) ----
 
@@ -66,9 +75,22 @@ function mirrorAssetUrl(origin, repo, tag, file) {
     return origin + '/' + OWNER + '/' + repo + '/releases/download/' + tag + '/' + file;
 }
 
+// GitHub-side owner/name of a repository (see resolveCanonical).
+function ghSlug(repo) {
+    return (CANON[repo] && CANON[repo].slug) || OWNER + '/' + repo;
+}
+
+function canonOwner(repo) {
+    return ghSlug(repo).split('/')[0];
+}
+
+// True for an asset path of this repository, either in the edge namespace
+// (what our release pipeline writes into manifests) or under the canonical
+// GitHub owner (what the GitHub API returns today).
 function isOwnerRepo(pathname, repo) {
     const parts = pathname.split('/').filter(Boolean);
-    return parts.length === 6 && parts[0] === OWNER && parts[1] === repo
+    return parts.length === 6 && (parts[0] === OWNER || parts[0] === canonOwner(repo))
+        && parts[1] === repo
         && parts[2] === 'releases' && parts[3] === 'download'
         && isSegment(parts[4]) && isSegment(parts[5]);
 }
@@ -156,7 +178,7 @@ export function listingFromApi(apiRelease, repo) {
 // Sizes are the rounded values GitHub displays; the manifest supplies exact
 // ones where it has them.
 export function parseAssetListing(html, repo, tag) {
-    const prefix = '/' + OWNER + '/' + repo + '/releases/download/' + tag + '/';
+    const prefix = '/' + ghSlug(repo) + '/releases/download/' + tag + '/';
     const links = Array.from(html.matchAll(/href="(\/[^"]+)"/g))
         .filter((m) => m[1].startsWith(prefix))
         .map((m) => ({ index: m.index, name: decodeURIComponent(m[1].slice(prefix.length)) }))
@@ -224,14 +246,15 @@ async function upstream(url, options) {
     return response;
 }
 
-// Authenticated GitHub API call. `octet` asks for the asset bytes (a 302 to
-// the signed CDN URL when redirect is manual, the bytes when followed).
+// GitHub API call, authenticated when a token is given. `octet` asks for the
+// asset bytes (a 302 to the signed CDN URL when redirect is manual, the bytes
+// when followed).
 function api(token, path, options) {
     const headers = {
-        Authorization: 'Bearer ' + token,
         Accept: options.octet ? 'application/octet-stream' : 'application/vnd.github+json',
         'X-GitHub-Api-Version': '2022-11-28'
     };
+    if (token) headers.Authorization = 'Bearer ' + token;
     if (options.headers) Object.assign(headers, options.headers);
     return upstream(API + path, { redirect: options.redirect, headers, timeoutMs: options.timeoutMs });
 }
@@ -245,8 +268,56 @@ function tagKey(origin, repo, tag) {
     return new Request(origin + '/' + OWNER + '/' + repo + '/releases/tag/' + (tag || 'latest') + '.json');
 }
 
+// Cache key for the canonical owner/name of a repository.
+function canonKey(origin, repo) {
+    return new Request(origin + '/' + OWNER + '/' + repo + '/releases/canonical.json');
+}
+
 function cachedJson(body, ttl) {
     return new Response(body, { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=' + ttl } });
+}
+
+// Resolves the GitHub-side owner/name of a repository and whether the token may
+// read it. GitHub answers a renamed or transferred repository with a redirect
+// to its canonical path, which fetch follows; the token check rides along for
+// free. A token without access to the repository (e.g. scoped to the previous
+// owner) yields a non-200 status and the request is served anonymously.
+// Successful resolutions are cached for a day, failures only for LATEST_TTL.
+async function resolveCanonical(ctx, token, repo, origin) {
+    const key = canonKey(origin, repo);
+    const hit = await caches.default.match(key);
+    if (hit) {
+        const raw = await hit.text();
+        let cached = null;
+        try {
+            cached = JSON.parse(raw);
+        } catch (err) {
+            cached = null;
+        }
+        if (cached && typeof cached.slug === 'string') {
+            CANON[repo] = cached;
+            return;
+        }
+    }
+    const entry = { slug: OWNER + '/' + repo, status: 0 };
+    try {
+        let response = await api(token, '/repos/' + OWNER + '/' + repo, { timeoutMs: METADATA_TIMEOUT_MS });
+        console.log('canonical ' + repo + ' -> ' + response.status);
+        entry.status = response.status;
+        // The token may not read it: learn the canonical slug anonymously so the
+        // anonymous path still addresses the right repository.
+        if (response.status !== 200 && token) {
+            response = await api('', '/repos/' + OWNER + '/' + repo, { timeoutMs: METADATA_TIMEOUT_MS });
+        }
+        if (response.status === 200) {
+            const meta = await response.json();
+            if (typeof meta.full_name === 'string' && meta.full_name.includes('/')) entry.slug = meta.full_name;
+        }
+    } catch (err) {
+        console.log('canonical ' + repo + ' failed: ' + (err && err.message));
+    }
+    CANON[repo] = entry;
+    ctx.waitUntil(caches.default.put(key, cachedJson(JSON.stringify(entry), entry.status === 200 ? CANON_TTL : LATEST_TTL)));
 }
 
 // Fetches (or takes from cache) the API description of "latest" or of one tag.
@@ -254,7 +325,7 @@ async function releaseMeta(ctx, token, repo, tag, origin) {
     const key = tagKey(origin, repo, tag);
     const hit = await caches.default.match(key);
     if (hit) return { release: await hit.json(), cached: true };
-    const path = '/repos/' + OWNER + '/' + repo + '/releases/' + (tag ? 'tags/' + encodeURIComponent(tag) : 'latest');
+    const path = '/repos/' + ghSlug(repo) + '/releases/' + (tag ? 'tags/' + encodeURIComponent(tag) : 'latest');
     const response = await api(token, path, { timeoutMs: METADATA_TIMEOUT_MS });
     console.log('api ' + repo + ' ' + (tag || 'latest') + ' -> ' + response.status);
     if (response.status !== 200) return null;
@@ -275,7 +346,7 @@ async function handleLatestApi(ctx, repo, origin, token) {
         const manifestAsset = apiRelease.assets.find((a) => MANIFEST_NAMES.includes(a.name));
         if (manifestAsset) {
             try {
-                const response = await api(token, '/repos/' + OWNER + '/' + repo + '/releases/assets/' + manifestAsset.id,
+                const response = await api(token, '/repos/' + ghSlug(repo) + '/releases/assets/' + manifestAsset.id,
                     { octet: true, timeoutMs: METADATA_TIMEOUT_MS });
                 if (response.status === 200) manifestRelease = releaseFromManifest(await response.json(), repo, origin);
             } catch (err) {
@@ -311,7 +382,7 @@ async function handleLatestAnonymous(ctx, repo, origin) {
         let manifestRelease = null;
         for (const name of MANIFEST_NAMES) {
             const response = await upstream(
-                GITHUB + '/' + OWNER + '/' + repo + '/releases/latest/download/' + name,
+                GITHUB + '/' + ghSlug(repo) + '/releases/latest/download/' + name,
                 { timeoutMs: METADATA_TIMEOUT_MS }
             );
             console.log('manifest ' + repo + ' ' + name + ' -> ' + response.status);
@@ -321,8 +392,9 @@ async function handleLatestAnonymous(ctx, repo, origin) {
         }
 
         let tag = manifestRelease ? manifestRelease.tag_name : null;
+        let response = null;
         if (!tag) {
-            const response = await upstream(GITHUB + '/' + OWNER + '/' + repo + '/releases/latest',
+            response = await upstream(GITHUB + '/' + ghSlug(repo) + '/releases/latest',
                 { redirect: 'manual', timeoutMs: METADATA_TIMEOUT_MS });
             const location = response.headers.get('location') || '';
             const match = location.match(/\/releases\/tag\/([^/?#]+)$/);
@@ -330,13 +402,19 @@ async function handleLatestAnonymous(ctx, repo, origin) {
             if (isSegment(candidate)) tag = candidate;
             console.log('latest redirect ' + repo + ' -> ' + response.status + ' ' + location + ' tag=' + tag);
         }
-        if (!tag) return text(404, 'release not found');
+        // A GitHub throttle is a transient failure, not a missing release: the
+        // website and updaters retry or fall back to GitHub on a 502.
+        if (!tag) {
+            return response && (response.status === 429 || response.status === 403)
+                ? unavailable()
+                : text(404, 'release not found');
+        }
 
         // Full asset list of that release; the manifest alone is not enough for
         // the website (it has no macOS dmg, for example).
         let listing = [];
         const page = await upstream(
-            GITHUB + '/' + OWNER + '/' + repo + '/releases/expanded_assets/' + tag,
+            GITHUB + '/' + ghSlug(repo) + '/releases/expanded_assets/' + tag,
             { timeoutMs: METADATA_TIMEOUT_MS }
         );
         console.log('expanded_assets ' + repo + ' ' + tag + ' -> ' + page.status);
@@ -351,24 +429,25 @@ async function handleLatestAnonymous(ctx, repo, origin) {
             // Last resort for a release without a manifest when the listing is
             // unavailable. Unauthenticated API calls are rate limited per source
             // address, so callers must still be able to fall back to GitHub.
-            const response = await upstream(
-                API + '/repos/' + OWNER + '/' + repo + '/releases/latest',
-                { timeoutMs: METADATA_TIMEOUT_MS, headers: { Accept: 'application/vnd.github+json' } }
-            );
-            console.log('api fallback ' + repo + ' -> ' + response.status);
-            if (response.status !== 200) return text(404, 'release not found');
-            release = releaseFromApi(await response.json(), repo, origin);
+            const fallback = await api('', '/repos/' + ghSlug(repo) + '/releases/latest', { timeoutMs: METADATA_TIMEOUT_MS });
+            console.log('api fallback ' + repo + ' -> ' + fallback.status);
+            if (fallback.status !== 200) {
+                return fallback.status === 429 || fallback.status === 403
+                    ? unavailable()
+                    : text(404, 'release not found');
+            }
+            release = releaseFromApi(await fallback.json(), repo, origin);
         }
         if (!release || !release.assets.length) return text(404, 'release not found');
 
-        const response = new Response(JSON.stringify(release), {
+        const out = new Response(JSON.stringify(release), {
             headers: {
                 'Content-Type': 'application/json; charset=utf-8',
                 'Cache-Control': 'public, max-age=' + LATEST_TTL
             }
         });
-        ctx.waitUntil(caches.default.put(latestKey(origin, repo), response.clone()));
-        return response;
+        ctx.waitUntil(caches.default.put(latestKey(origin, repo), out.clone()));
+        return out;
     } catch (err) {
         console.log('latest ' + repo + ' failed: ' + (err && err.name) + ' ' + (err && err.message));
         return unavailable();
@@ -421,7 +500,7 @@ async function handleAssetApi(request, ctx, token, repo, tag, file, origin) {
         if (!entry) return text(404, 'asset not found');
 
         const rangeHeaders = range ? { Range: range } : {};
-        let response = await api(token, '/repos/' + OWNER + '/' + repo + '/releases/assets/' + entry.id,
+        let response = await api(token, '/repos/' + ghSlug(repo) + '/releases/assets/' + entry.id,
             { redirect: 'manual', octet: true, headers: rangeHeaders });
         if (response.status >= 300 && response.status < 400) {
             const location = response.headers.get('location');
@@ -475,7 +554,7 @@ async function handleAssetAnonymous(request, ctx, repo, tag, file, origin) {
 
     const rangeHeaders = range ? { Range: range } : undefined;
     let response = await upstream(
-        GITHUB + '/' + OWNER + '/' + repo + '/releases/'
+        GITHUB + '/' + ghSlug(repo) + '/releases/'
             + (versioned ? 'download/' + tag : 'latest/download') + '/' + file,
         { redirect: 'manual', headers: rangeHeaders }
     );
@@ -522,20 +601,35 @@ export function cors(response) {
 
 export default {
     async fetch(request, env, ctx) {
-        const url = new URL(request.url);
-        if (request.method === 'OPTIONS') return preflight();
-        if (url.pathname === '/') return cors(text(200, 'jrtx.site download edge\n'));
-        if (request.method !== 'GET' && request.method !== 'HEAD') {
-            return cors(text(405, 'method not allowed'));
+        try {
+            return await handle(request, env, ctx);
+        } catch (err) {
+            // A bug in the edge must surface as a retryable failure, never as a
+            // stack trace or a false "release not found".
+            console.log('edge error: ' + (err && err.stack || err));
+            return unavailable();
         }
-        const route = parsePath(url.pathname);
-        if (!route) return cors(text(404, 'not found'));
-        const token = env.GITHUB_TOKEN || '';
-        const response = route.kind === 'latest'
-            ? await handleLatest(request, ctx, route.repo, url.origin, token)
-            : token
-                ? await handleAssetApi(request, ctx, token, route.repo, route.tag, route.file, url.origin)
-                : await handleAssetAnonymous(request, ctx, route.repo, route.tag, route.file, url.origin);
-        return cors(response);
     }
 };
+
+async function handle(request, env, ctx) {
+    const url = new URL(request.url);
+    if (request.method === 'OPTIONS') return preflight();
+    if (url.pathname === '/') return cors(text(200, 'jrtx.site download edge\n'));
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+        return cors(text(405, 'method not allowed'));
+    }
+    const route = parsePath(url.pathname);
+    if (!route) return cors(text(404, 'not found'));
+    const token = env.GITHUB_TOKEN || '';
+    await resolveCanonical(ctx, token, route.repo, url.origin);
+    // The API is used only when the token may read this repository; otherwise
+    // the anonymous path serves public data without burning API quota on 404s.
+    const apiToken = token && CANON[route.repo] && CANON[route.repo].status === 200 ? token : '';
+    const response = route.kind === 'latest'
+        ? await handleLatest(request, ctx, route.repo, url.origin, apiToken)
+        : apiToken
+            ? await handleAssetApi(request, ctx, apiToken, route.repo, route.tag, route.file, url.origin)
+            : await handleAssetAnonymous(request, ctx, route.repo, route.tag, route.file, url.origin);
+    return cors(response);
+}
