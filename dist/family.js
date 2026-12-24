@@ -241,7 +241,8 @@
         }
         function detectMacArch(ua) {
             if (/aarch64|arm64/i.test(ua)) return 'arm64';
-            // WebGL renderer: Apple Silicon GPUs report Apple GPUs; Intel Macs do not.
+            // WebGL renderer: Apple Silicon GPUs report Apple GPUs. macOS is Apple
+            // silicon only, so no x64 macOS package is resolved for an Intel Mac.
             try {
                 var canvas = document.createElement('canvas');
                 var gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
@@ -249,7 +250,6 @@
                     var ext = gl.getExtension('WEBGL_debug_renderer_info');
                     var renderer = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : '';
                     if (/Apple\s?M|Apple GPU/i.test(renderer)) return 'arm64';
-                    if (/Intel|AMD|NVIDIA/i.test(renderer)) return 'x64';
                 }
             } catch (e) { /* headless or blocked */ }
             return null;
