@@ -48,13 +48,11 @@ test('parsePath accepts the three supported shapes', () => {
     );
 });
 
-test('parsePath keeps the legacy owner namespace reachable', () => {
-    // Signed manifests published before the account rename carry these URLs.
-    assert.deepEqual(parsePath('/turlamai/fulcrum/releases/latest.json'), { kind: 'latest', repo: 'fulcrum' });
-    assert.deepEqual(
-        parsePath('/turlamai/fulcrum/releases/download/v0.20.0/a.msi'),
-        { kind: 'asset', repo: 'fulcrum', tag: 'v0.20.0', file: 'a.msi' }
-    );
+test('parsePath rejects the retired owner namespace', () => {
+    // No alias: a previous GitHub owner slug is not served under any shape.
+    assert.equal(parsePath('/turlamai/fulcrum/releases/latest.json'), null);
+    assert.equal(parsePath('/turlamai/fulcrum/releases/download/v0.20.0/a.msi'), null);
+    assert.equal(parsePath('/turlamai/fulcrum/releases/latest/download/update-manifest.json'), null);
 });
 
 test('parsePath rejects everything that is not an owner release asset', () => {
