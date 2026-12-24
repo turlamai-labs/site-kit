@@ -9,7 +9,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 VERSION = (ROOT / "VERSION").read_text().strip()
 STAMP = (
-    f"/* site-kit v{VERSION} — generated from github.com/turlamai/site-kit; "
+    f"/* site-kit v{VERSION} — generated from github.com/turlamai-labs/site-kit; "
     "do not edit per-site. */\n"
 ).encode("utf-8")
 

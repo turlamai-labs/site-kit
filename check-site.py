@@ -91,7 +91,7 @@ def main():
 
     # 2. Verify the exact distribution, not just a claimed version stamp.
     stamp = (
-        f"/* site-kit v{KIT_VERSION} — generated from github.com/turlamai/site-kit; "
+        f"/* site-kit v{KIT_VERSION} — generated from github.com/turlamai-labs/site-kit; "
         "do not edit per-site. */\n"
     ).encode("utf-8")
     for asset in ("family.css", "family.js"):
@@ -169,7 +169,7 @@ def main():
             cfg = None
             fail(f"kit-download JSON invalid: {e}")
         if cfg:
-            want = f"turlamai/{repo_name}"
+            want = f"turlamai-labs/{repo_name}"
             if cfg.get("repo") != want:
                 fail(f'kit-download repo "{cfg.get("repo")}" != "{want}"')
             assets = cfg.get("assets") or {}

@@ -1,17 +1,19 @@
 // Download edge for the jrtx.site product family.
 //
 // Two jobs, both restricted to release assets of one GitHub owner:
-//   /turlamai/<repo>/releases/latest.json
+//   /turlamai-labs/<repo>/releases/latest.json
 //       API-shaped description of the latest stable release, derived from the
 //       signed update manifest shipped with every release. Sites use it instead
 //       of api.github.com, which is slow or unreachable from mainland China.
-//   /turlamai/<repo>/releases/download/<tag>/<file>   (and .../latest/download/<file>)
+//   /turlamai-labs/<repo>/releases/download/<tag>/<file>   (and .../latest/download/<file>)
 //       Streams the GitHub release asset and caches it at the Cloudflare edge.
 //
-// OWNER is the stable edge namespace that every site and updater ships. The
+// OWNER is the edge namespace that every site and updater ships. The
 // GitHub-side owner/name is resolved through the GitHub API once a day per
 // repository (following GitHub's own redirect), so an account rename or a
 // repository transfer never breaks the mirror and no URL has to be redeployed.
+// LEGACY_OWNER is the previous namespace; it stays reachable because signed
+// update manifests already published carry edge URLs under it.
 //
 // GitHub throttles anonymous requests that arrive from Cloudflare's shared
 // addresses (HTTP 429/403), so the edge authenticates with a read-only token
@@ -23,7 +25,8 @@
 // Integrity is not the edge's job: update manifests are Ed25519-signed and
 // carry a SHA256 per artifact, so clients verify whatever they download.
 
-const OWNER = 'turlamai';
+const OWNER = 'turlamai-labs';
+const LEGACY_OWNER = 'turlamai';
 const GITHUB = 'https://github.com';
 const API = 'https://api.github.com';
 const ASSET_TTL = 60 * 60 * 24 * 30; // versioned assets are immutable
@@ -47,7 +50,7 @@ function isSegment(value) {
 // release assets, so the edge can never act as an open proxy.
 export function parsePath(pathname) {
     const parts = pathname.split('/').filter(Boolean);
-    if (parts[0] !== OWNER || !isSegment(parts[1])) return null;
+    if ((parts[0] !== OWNER && parts[0] !== LEGACY_OWNER) || !isSegment(parts[1])) return null;
     const repo = parts[1];
     const tail = parts.slice(2);
     if (tail.length === 2 && tail[0] === 'releases' && tail[1] === 'latest.json') {
@@ -84,12 +87,13 @@ function canonOwner(repo) {
     return ghSlug(repo).split('/')[0];
 }
 
-// True for an asset path of this repository, either in the edge namespace
-// (what our release pipeline writes into manifests) or under the canonical
-// GitHub owner (what the GitHub API returns today).
+// True for an asset path of this repository: in the edge namespace or its
+// legacy predecessor (what our release pipeline wrote into manifests), or
+// under the canonical GitHub owner (what the GitHub API returns today).
 function isOwnerRepo(pathname, repo) {
     const parts = pathname.split('/').filter(Boolean);
-    return parts.length === 6 && (parts[0] === OWNER || parts[0] === canonOwner(repo))
+    return parts.length === 6
+        && (parts[0] === OWNER || parts[0] === LEGACY_OWNER || parts[0] === canonOwner(repo))
         && parts[1] === repo
         && parts[2] === 'releases' && parts[3] === 'download'
         && isSegment(parts[4]) && isSegment(parts[5]);

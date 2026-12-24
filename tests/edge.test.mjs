@@ -20,13 +20,13 @@ const FULCRUM = signedManifest({
         {
             platform: 'windows', architecture: 'x64', installer: 'msi', size: 58825578,
             sha256: 'c0f5'.repeat(16),
-            url: 'https://github.com/turlamai/fulcrum/releases/download/v0.20.0/fulcrum-0.20.0-windows-x64.msi'
+            url: 'https://github.com/turlamai-labs/fulcrum/releases/download/v0.20.0/fulcrum-0.20.0-windows-x64.msi'
         },
         {
             // Updater artifacts only: the macOS installer (dmg) is not in it.
             platform: 'macos', architecture: 'arm64', installer: 'zip', size: 33827539,
             sha256: 'e150'.repeat(16),
-            url: 'https://github.com/turlamai/fulcrum/releases/download/v0.20.0/fulcrum-0.20.0-macos-arm64.zip'
+            url: 'https://github.com/turlamai-labs/fulcrum/releases/download/v0.20.0/fulcrum-0.20.0-macos-arm64.zip'
         },
         // Foreign owner: never republished through this edge.
         {
@@ -37,23 +37,32 @@ const FULCRUM = signedManifest({
 });
 
 test('parsePath accepts the three supported shapes', () => {
+    assert.deepEqual(parsePath('/turlamai-labs/fulcrum/releases/latest.json'), { kind: 'latest', repo: 'fulcrum' });
+    assert.deepEqual(
+        parsePath('/turlamai-labs/fulcrum/releases/download/v0.20.0/a.msi'),
+        { kind: 'asset', repo: 'fulcrum', tag: 'v0.20.0', file: 'a.msi' }
+    );
+    assert.deepEqual(
+        parsePath('/turlamai-labs/fulcrum/releases/latest/download/update-manifest.json'),
+        { kind: 'asset', repo: 'fulcrum', tag: null, file: 'update-manifest.json' }
+    );
+});
+
+test('parsePath keeps the legacy owner namespace reachable', () => {
+    // Signed manifests published before the account rename carry these URLs.
     assert.deepEqual(parsePath('/turlamai/fulcrum/releases/latest.json'), { kind: 'latest', repo: 'fulcrum' });
     assert.deepEqual(
         parsePath('/turlamai/fulcrum/releases/download/v0.20.0/a.msi'),
         { kind: 'asset', repo: 'fulcrum', tag: 'v0.20.0', file: 'a.msi' }
     );
-    assert.deepEqual(
-        parsePath('/turlamai/fulcrum/releases/latest/download/update-manifest.json'),
-        { kind: 'asset', repo: 'fulcrum', tag: null, file: 'update-manifest.json' }
-    );
 });
 
 test('parsePath rejects everything that is not an owner release asset', () => {
     for (const path of [
-        '/', '/other/fulcrum/releases/download/v1/a.msi', '/turlamai/fulcrum/archive/refs/heads/main.zip',
-        '/turlamai/fulcrum/releases/download/../a.msi', '/turlamai/fulcrum/releases/download/a/..',
-        '/turlamai/../releases/latest.json', '/turlamai/fulcrum/releases/download/v1/a b.msi',
-        '/turlamai/fulcrum/raw/main/x.md', '/turlamai'
+        '/', '/other/fulcrum/releases/download/v1/a.msi', '/turlamai-labs/fulcrum/archive/refs/heads/main.zip',
+        '/turlamai-labs/fulcrum/releases/download/../a.msi', '/turlamai-labs/fulcrum/releases/download/a/..',
+        '/turlamai-labs/../releases/latest.json', '/turlamai-labs/fulcrum/releases/download/v1/a b.msi',
+        '/turlamai-labs/fulcrum/raw/main/x.md', '/turlamai'
     ]) {
         assert.equal(parsePath(path), null, path);
     }
@@ -69,7 +78,7 @@ test('releaseFromManifest maps the signed manifest to the GitHub API release sha
     ]);
     assert.equal(
         release.assets[0].browser_download_url,
-        'https://dl.jrtx.site/turlamai/fulcrum/releases/download/v0.20.0/fulcrum-0.20.0-windows-x64.msi'
+        'https://dl.jrtx.site/turlamai-labs/fulcrum/releases/download/v0.20.0/fulcrum-0.20.0-windows-x64.msi'
     );
     assert.equal(release.assets[0].size, 58825578);
     assert.equal(release.assets[0].sha256, 'c0f5'.repeat(16));
@@ -88,14 +97,14 @@ test('releaseFromApi rewrites GitHub asset URLs to the edge', () => {
         tag_name: 'v0.19.0', draft: false, prerelease: false, name: 'Glaze 0.19.0',
         assets: [
             { name: 'glaze-0.19.0-windows-x64.msi', size: 10,
-              browser_download_url: 'https://github.com/turlamai/glaze/releases/download/v0.19.0/glaze-0.19.0-windows-x64.msi' },
+              browser_download_url: 'https://github.com/turlamai-labs/glaze/releases/download/v0.19.0/glaze-0.19.0-windows-x64.msi' },
             { name: 'foreign.zip', size: 10, browser_download_url: 'https://example.com/foreign.zip' }
         ]
     }, 'glaze', ORIGIN);
     assert.equal(release.tag_name, 'v0.19.0');
     assert.deepEqual(release.assets, [{
         name: 'glaze-0.19.0-windows-x64.msi', size: 10,
-        browser_download_url: 'https://dl.jrtx.site/turlamai/glaze/releases/download/v0.19.0/glaze-0.19.0-windows-x64.msi'
+        browser_download_url: 'https://dl.jrtx.site/turlamai-labs/glaze/releases/download/v0.19.0/glaze-0.19.0-windows-x64.msi'
     }]);
 });
 
@@ -104,7 +113,7 @@ test('listingFromApi keeps this repository\'s assets with their ids', () => {
         tag_name: 'v0.4.0',
         assets: [
             { name: 'gptp-studio-0.4.0-linux-x64.zip', size: 10, id: 736021606,
-              browser_download_url: 'https://github.com/turlamai/gptp-studio/releases/download/v0.4.0/gptp-studio-0.4.0-linux-x64.zip' },
+              browser_download_url: 'https://github.com/turlamai-labs/gptp-studio/releases/download/v0.4.0/gptp-studio-0.4.0-linux-x64.zip' },
             { name: 'foreign.zip', size: 10, id: 1, browser_download_url: 'https://example.com/foreign.zip' }
         ]
     }, 'gptp-studio');
@@ -115,16 +124,16 @@ test('listingFromApi keeps this repository\'s assets with their ids', () => {
 // Shape of GitHub's releases/expanded_assets fragment, with the parts that
 // must be ignored (source archive, another tag) mixed in.
 const LISTING_HTML = [
-    '<a href="/turlamai/fulcrum/archive/refs/tags/v0.20.0.zip">Source code</a>',
-    '<li><div><a href="/turlamai/fulcrum/releases/download/v0.20.0/fulcrum-0.20.0-macos-arm64.dmg" rel="nofollow">',
+    '<a href="/turlamai-labs/fulcrum/archive/refs/tags/v0.20.0.zip">Source code</a>',
+    '<li><div><a href="/turlamai-labs/fulcrum/releases/download/v0.20.0/fulcrum-0.20.0-macos-arm64.dmg" rel="nofollow">',
     '<span class="text-bold">fulcrum-0.20.0-macos-arm64.dmg</span></a></div>',
     '<div><span class="color-fg-muted text-right">36.3 MB</span></div></li>',
-    '<li><div><a href="/turlamai/fulcrum/releases/download/v0.20.0/fulcrum-0.20.0-windows-x64.msi" rel="nofollow">',
+    '<li><div><a href="/turlamai-labs/fulcrum/releases/download/v0.20.0/fulcrum-0.20.0-windows-x64.msi" rel="nofollow">',
     '</a></div><div><span class="color-fg-muted text-right">56.1 MB</span></div></li>',
-    '<li><div><a href="/turlamai/fulcrum/releases/download/v0.20.0/SHA256SUMS" rel="nofollow"></a></div>',
+    '<li><div><a href="/turlamai-labs/fulcrum/releases/download/v0.20.0/SHA256SUMS" rel="nofollow"></a></div>',
     '<div><span class="color-fg-muted text-right">1.2 KB</span></div></li>',
-    '<li><div><a href="/turlamai/fulcrum/releases/download/v0.20.0/update-manifest.json" rel="nofollow"></a></div></li>',
-    '<a href="/turlamai/fulcrum/releases/download/v0.19.0/fulcrum-0.19.0-windows-x64.msi">old</a>'
+    '<li><div><a href="/turlamai-labs/fulcrum/releases/download/v0.20.0/update-manifest.json" rel="nofollow"></a></div></li>',
+    '<a href="/turlamai-labs/fulcrum/releases/download/v0.19.0/fulcrum-0.19.0-windows-x64.msi">old</a>'
 ].join('');
 
 test('parseAssetListing keeps only this release, in order, with displayed sizes', () => {
@@ -151,7 +160,7 @@ test('buildRelease lists every asset and prefers manifest metadata where present
     assert.equal(msi.platform, 'windows');
     assert.equal(
         msi.browser_download_url,
-        'https://dl.jrtx.site/turlamai/fulcrum/releases/download/v0.20.0/fulcrum-0.20.0-windows-x64.msi'
+        'https://dl.jrtx.site/turlamai-labs/fulcrum/releases/download/v0.20.0/fulcrum-0.20.0-windows-x64.msi'
     );
     const dmg = release.assets[0]; // not an updater artifact: listed, no manifest metadata
     assert.equal(dmg.size, 36300000);
@@ -163,7 +172,7 @@ test('buildRelease lists every asset and prefers manifest metadata where present
 const ctx = { waitUntil() {} };
 
 test('a preflight is answered without touching GitHub', async () => {
-    const request = new Request('https://dl.jrtx.site/turlamai/fulcrum/releases/latest.json', {
+    const request = new Request('https://dl.jrtx.site/turlamai-labs/fulcrum/releases/latest.json', {
         method: 'OPTIONS',
         headers: { Origin: 'https://fulcrum.jrtx.site', 'Access-Control-Request-Method': 'GET', 'Access-Control-Request-Headers': 'accept' }
     });
@@ -183,7 +192,7 @@ test('every answer carries the CORS header a browser needs', async () => {
     assert.equal(missing.status, 404);
     assert.equal(missing.headers.get('Access-Control-Allow-Origin'), '*');
 
-    const wrongMethod = await worker.fetch(new Request('https://dl.jrtx.site/turlamai/fulcrum/releases/latest.json', { method: 'POST' }), {}, ctx);
+    const wrongMethod = await worker.fetch(new Request('https://dl.jrtx.site/turlamai-labs/fulcrum/releases/latest.json', { method: 'POST' }), {}, ctx);
     assert.equal(wrongMethod.status, 405);
     assert.equal(wrongMethod.headers.get('Access-Control-Allow-Origin'), '*');
 });

@@ -13,7 +13,7 @@ manifest = json.loads((ROOT / "rollout-candidates.json").read_text(encoding="utf
 results = []
 for entry in manifest["sites"]:
     repo, ref, directory = entry["repo"], entry["ref"], entry["dir"]
-    if not re.fullmatch(r"turlamai/[A-Za-z0-9_.-]+", repo):
+    if not re.fullmatch(r"turlamai-labs/[A-Za-z0-9_.-]+", repo):
         raise ValueError("Unexpected repository")
     if not re.fullmatch(r"[a-f0-9]{40}", ref) or directory not in (".", "site", "docs"):
         raise ValueError("Expected an exact public commit and known site directory")

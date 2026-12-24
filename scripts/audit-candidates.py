@@ -17,7 +17,7 @@ def run(*args, cwd=ROOT):
 
 for entry in MANIFEST["sites"]:
     repo, ref, directory = entry["repo"], entry["ref"], entry["dir"]
-    if not re.fullmatch(r"turlamai/[A-Za-z0-9_.-]+", repo):
+    if not re.fullmatch(r"turlamai-labs/[A-Za-z0-9_.-]+", repo):
         raise ValueError("Unexpected repository " + repo)
     if not re.fullmatch(r"[a-f0-9]{40}", ref) or directory not in (".", "site", "docs"):
         raise ValueError("Candidate must be pinned to an exact commit and known site directory")
