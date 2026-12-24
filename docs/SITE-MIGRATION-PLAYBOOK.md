@@ -9,8 +9,8 @@ canonical skeleton, `docs/SITE-MIGRATION-PLAYBOOK.md` is this file).
 ## Steps per repo
 
 1. **Clone & branch hygiene**
-   - `gh repo clone turlamai/<repo> ~/Codes/<repo>` (skip if the dir exists).
-   - `B=$(gh api repos/turlamai/<repo> --jq .default_branch)`; `git checkout $B`;
+   - `gh repo clone turlamai-labs/<repo> ~/Codes/<repo>` (skip if the dir exists).
+   - `B=$(gh api repos/turlamai-labs/<repo> --jq .default_branch)`; `git checkout $B`;
      `git pull --rebase`. Never commit on any other branch.
 
 2. **Sync kit assets**: `~/Codes/site-kit/sync.sh ~/Codes/<repo>`
@@ -27,7 +27,7 @@ canonical skeleton, `docs/SITE-MIGRATION-PLAYBOOK.md` is this file).
      — the new page MUST keep the same keys so returning visitors keep their prefs.
 
 4. **Release facts** (only if the repo ships installers):
-   - `gh api "repos/turlamai/<repo>/releases?per_page=10"` — list asset names.
+   - `gh api "repos/turlamai-labs/<repo>/releases?per_page=10"` — list asset names.
    - stable release exists → `kit-download` config with exact naming patterns;
      CTA/menu hrefs = `releases/latest`.
    - only prereleases or none → configure patterns anyway (harmless), point all

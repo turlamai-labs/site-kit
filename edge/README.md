@@ -8,11 +8,11 @@ not depend on github.com, which is slow or unreachable from mainland China.
 
 | Route | Behaviour |
 | --- | --- |
-| `/turlamai/<repo>/releases/latest.json` | The latest stable release in the GitHub API "release" shape: tag and exact sizes/SHA256 from the signed update manifest, plus every asset of the release (the manifest alone lacks the macOS dmg). Cached for 5 minutes. |
-| `/turlamai/<repo>/releases/download/<tag>/<file>` | The release asset, streamed from GitHub and cached at the edge for 30 days. |
-| `/turlamai/<repo>/releases/latest/download/<file>` | Same, resolved against GitHub's "latest" release and cached for 5 minutes. |
+| `/turlamai-labs/<repo>/releases/latest.json` | The latest stable release in the GitHub API "release" shape: tag and exact sizes/SHA256 from the signed update manifest, plus every asset of the release (the manifest alone lacks the macOS dmg). Cached for 5 minutes. |
+| `/turlamai-labs/<repo>/releases/download/<tag>/<file>` | The release asset, streamed from GitHub and cached at the edge for 30 days. |
+| `/turlamai-labs/<repo>/releases/latest/download/<file>` | Same, resolved against GitHub's "latest" release and cached for 5 minutes. |
 
-Only release assets of the `turlamai` owner are served; every other path is a
+Only release assets of the `turlamai-labs` owner are served (the previous `turlamai` namespace stays reachable for manifests signed before the rename); every other path is a
 404. Nothing is stored outside Cloudflare's cache: the edge forwards to GitHub
 and caches the bytes.
 
@@ -72,9 +72,9 @@ secret exists the workflow is skipped, so `main` stays green.
 ## Verify
 
 ```sh
-curl -s https://dl.jrtx.site/turlamai/fulcrum/releases/latest.json | head -c 400
-curl -sI https://dl.jrtx.site/turlamai/fulcrum/releases/download/v0.20.0/fulcrum-0.20.0-windows-x64.msi
-curl -sL -o fulcrum.zip https://dl.jrtx.site/turlamai/fulcrum/releases/download/v0.20.0/fulcrum-0.20.0-macos-arm64.zip
+curl -s https://dl.jrtx.site/turlamai-labs/fulcrum/releases/latest.json | head -c 400
+curl -sI https://dl.jrtx.site/turlamai-labs/fulcrum/releases/download/v0.20.0/fulcrum-0.20.0-windows-x64.msi
+curl -sL -o fulcrum.zip https://dl.jrtx.site/turlamai-labs/fulcrum/releases/download/v0.20.0/fulcrum-0.20.0-macos-arm64.zip
 sha256sum fulcrum.zip   # must match "sha256" in latest.json
 ```
 

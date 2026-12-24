@@ -1,167 +1,167 @@
 {
   "sites": [
     {
-      "repo": "turlamai/turlamai.github.io",
+      "repo": "turlamai-labs/turlamai.github.io",
       "url": "https://jrtx.site",
       "kind": "portal",
       "installer": false
     },
     {
-      "repo": "turlamai/fulcrum",
+      "repo": "turlamai-labs/fulcrum",
       "url": "https://fulcrum.jrtx.site",
       "kind": "product",
       "installer": true
     },
     {
-      "repo": "turlamai/taskly",
+      "repo": "turlamai-labs/taskly",
       "url": "https://taskly.jrtx.site",
       "kind": "product",
       "installer": true
     },
     {
-      "repo": "turlamai/movebit",
+      "repo": "turlamai-labs/movebit",
       "url": "https://movebit.jrtx.site",
       "kind": "product",
       "installer": true
     },
     {
-      "repo": "turlamai/patchbay",
+      "repo": "turlamai-labs/patchbay",
       "url": "https://patchbay.jrtx.site",
       "kind": "product",
       "installer": true
     },
     {
-      "repo": "turlamai/booklight",
+      "repo": "turlamai-labs/booklight",
       "url": "https://booklight.jrtx.site",
       "kind": "product",
       "installer": true
     },
     {
-      "repo": "turlamai/podlens",
+      "repo": "turlamai-labs/podlens",
       "url": "https://podlens.jrtx.site",
       "kind": "product",
       "installer": true
     },
     {
-      "repo": "turlamai/hackdigest",
+      "repo": "turlamai-labs/hackdigest",
       "url": "https://hackdigest.jrtx.site",
       "kind": "product",
       "installer": true
     },
     {
-      "repo": "turlamai/threadly",
+      "repo": "turlamai-labs/threadly",
       "url": "https://threadly.jrtx.site",
       "kind": "product",
       "installer": true
     },
     {
-      "repo": "turlamai/syncpilot",
+      "repo": "turlamai-labs/syncpilot",
       "url": "https://syncpilot.jrtx.site",
       "kind": "product",
       "installer": true
     },
     {
-      "repo": "turlamai/publy",
+      "repo": "turlamai-labs/publy",
       "url": "https://publy.jrtx.site",
       "kind": "product",
       "installer": true
     },
     {
-      "repo": "turlamai/pitboard",
+      "repo": "turlamai-labs/pitboard",
       "url": "https://pitboard.jrtx.site",
       "kind": "product",
       "installer": false,
       "kit": false
     },
     {
-      "repo": "turlamai/rivet",
+      "repo": "turlamai-labs/rivet",
       "url": "https://rivet.jrtx.site",
       "kind": "framework",
       "installer": false
     },
     {
-      "repo": "turlamai/glaze",
+      "repo": "turlamai-labs/glaze",
       "url": "https://glaze.jrtx.site",
       "kind": "framework",
       "installer": false
     },
     {
-      "repo": "turlamai/permit",
+      "repo": "turlamai-labs/permit",
       "url": "https://permit.jrtx.site",
       "kind": "framework",
       "installer": false
     },
     {
-      "repo": "turlamai/crucible",
+      "repo": "turlamai-labs/crucible",
       "url": "https://crucible.jrtx.site",
       "kind": "framework",
       "installer": true
     },
     {
-      "repo": "turlamai/gptp-studio",
+      "repo": "turlamai-labs/gptp-studio",
       "url": "https://gptp-studio.jrtx.site",
       "kind": "framework",
       "installer": true
     },
     {
-      "repo": "turlamai/autarx",
+      "repo": "turlamai-labs/autarx",
       "url": "https://autarx.jrtx.site",
       "kind": "framework",
       "installer": false
     },
     {
-      "repo": "turlamai/fileboundary",
+      "repo": "turlamai-labs/fileboundary",
       "url": "https://fileboundary.jrtx.site",
       "kind": "product",
       "installer": false
     },
     {
-      "repo": "turlamai/yinwang-archive",
+      "repo": "turlamai-labs/yinwang-archive",
       "url": "https://yinwang.jrtx.site",
       "kind": "content",
       "installer": false,
       "kit": false
     },
     {
-      "repo": "turlamai/racket-programming",
+      "repo": "turlamai-labs/racket-programming",
       "url": "https://racket.jrtx.site",
       "kind": "content",
       "installer": false,
       "kit": false
     },
     {
-      "repo": "turlamai/imagebench",
+      "repo": "turlamai-labs/imagebench",
       "url": "https://jrtx.site/products/binlet/",
       "kind": "product",
       "installer": false,
       "kit": false
     },
     {
-      "repo": "turlamai/bitsmith",
+      "repo": "turlamai-labs/bitsmith",
       "url": "https://bitsmith.jrtx.site",
       "kind": "product",
       "installer": false
     },
     {
-      "repo": "turlamai/loom",
+      "repo": "turlamai-labs/loom",
       "url": "https://loom.jrtx.site",
       "kind": "framework",
       "installer": false
     },
     {
-      "repo": "turlamai/postly",
+      "repo": "turlamai-labs/postly",
       "url": "https://postly.jrtx.site",
       "kind": "product",
       "installer": false
     },
     {
-      "repo": "turlamai/iris",
+      "repo": "turlamai-labs/iris",
       "url": "https://iris.jrtx.site",
       "kind": "product",
       "installer": false
     },
     {
-      "repo": "turlamai/netsmith",
+      "repo": "turlamai-labs/netsmith",
       "url": "https://netsmith.jrtx.site",
       "kind": "product",
       "installer": false

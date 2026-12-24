@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def expected_assets(root):
     version = (root / "VERSION").read_text().strip()
     stamp = (
-        f"/* site-kit v{version} — generated from github.com/turlamai/site-kit; "
+        f"/* site-kit v{version} — generated from github.com/turlamai-labs/site-kit; "
         "do not edit per-site. */\n"
     ).encode("utf-8")
     assets = {

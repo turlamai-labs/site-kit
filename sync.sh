@@ -44,7 +44,7 @@ echo "site-kit v$VERSION -> $TARGET"
 # Copy engine + styles, prepending the version stamp.
 for f in family.css family.js; do
     {
-        echo "/* site-kit v$VERSION — generated from github.com/turlamai/site-kit; do not edit per-site. */"
+        echo "/* site-kit v$VERSION — generated from github.com/turlamai-labs/site-kit; do not edit per-site. */"
         cat "$KIT_ROOT/dist/$f"
     } > "$TARGET/$f"
 done
