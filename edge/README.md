@@ -32,8 +32,16 @@ GitHub throttles anonymous requests that arrive from Cloudflare's shared
 addresses (HTTP 429 and 403 within milliseconds), so the edge authenticates
 with a read-only GitHub token and uses the GitHub API for release metadata
 and for the signed download URL of each asset. Asset bytes still come from
-GitHub's release CDN. Without the token the edge falls back to anonymous
-`github.com` requests, which work from a browser but are unreliable here.
+GitHub's release CDN. Without the token, or when the token may not read a
+repository, the edge falls back to anonymous `github.com` requests, which
+work from a browser but are unreliable here.
+
+The `turlamai` prefix in every edge URL is a stable namespace, not the GitHub
+account name. Before the first request to a repository the edge asks the
+GitHub API for the repository's canonical `owner/name` (GitHub redirects a
+renamed account or a transferred repository transparently), caches that for a
+day and addresses GitHub by it. Neither the websites nor the in-app updaters
+have to be redeployed when the repositories move.
 
 A cached copy of a downloaded asset is fetched separately from the copy sent
 to the visitor: sharing one stream would tie the cache write to the visitor's
@@ -44,8 +52,10 @@ own download speed, and the write is cancelled when it takes too long.
 1. In Cloudflare, create an API token from the **Edit Cloudflare Workers**
    template and limit its zone resources to `jrtx.site`. Add it to this
    repository as the `CLOUDFLARE_API_TOKEN` Actions secret.
-2. In GitHub, create a fine-grained personal access token with
-   **Public repositories (read-only)** access and no extra permissions, and
+2. In GitHub, create a classic personal access token with only the
+   **`public_repo`** scope (a fine-grained token scoped to one owner loses
+   access when repositories are transferred to another owner, and its
+   "Public repositories" option does not grant the asset download API), and
    store it as the Worker's `GITHUB_TOKEN` secret:
 
    ```sh
