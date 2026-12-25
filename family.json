@@ -239,6 +239,30 @@
       "installer": false
     },
     {
+      "repo": "turlamai-labs/chassis",
+      "url": "https://chassis.jrtx.site",
+      "kind": "product",
+      "installer": false
+    },
+    {
+      "repo": "turlamai-labs/powertrain",
+      "url": "https://powertrain.jrtx.site",
+      "kind": "product",
+      "installer": false
+    },
+    {
+      "repo": "turlamai-labs/casting",
+      "url": "https://casting.jrtx.site",
+      "kind": "product",
+      "installer": false
+    },
+    {
+      "repo": "turlamai-labs/dispatch",
+      "url": "https://dispatch.jrtx.site",
+      "kind": "product",
+      "installer": false
+    },
+    {
       "repo": "turlamai-labs/burin",
       "url": "https://burin.jrtx.site",
       "kind": "product",
