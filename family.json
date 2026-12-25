@@ -149,8 +149,8 @@
       "kit": false
     },
     {
-      "repo": "turlamai-labs/mechanicals",
-      "url": "https://mechanicals.jrtx.site",
+      "repo": "turlamai-labs/mechanical-design",
+      "url": "https://mechanical-design.jrtx.site",
       "kind": "content",
       "installer": false,
       "kit": false
