@@ -98,6 +98,12 @@
       "installer": false
     },
     {
+      "repo": "turlamai-labs/folio",
+      "url": "https://folio.jrtx.site",
+      "kind": "framework",
+      "installer": false
+    },
+    {
       "repo": "turlamai-labs/crucible",
       "url": "https://crucible.jrtx.site",
       "kind": "framework",
@@ -131,6 +137,41 @@
     {
       "repo": "turlamai-labs/racket-programming",
       "url": "https://racket.jrtx.site",
+      "kind": "content",
+      "installer": false,
+      "kit": false
+    },
+    {
+      "repo": "turlamai-labs/motors",
+      "url": "https://motors.jrtx.site",
+      "kind": "content",
+      "installer": false,
+      "kit": false
+    },
+    {
+      "repo": "turlamai-labs/mechanicals",
+      "url": "https://mechanicals.jrtx.site",
+      "kind": "content",
+      "installer": false,
+      "kit": false
+    },
+    {
+      "repo": "turlamai-labs/ui-fundamentals",
+      "url": "https://ui.jrtx.site",
+      "kind": "content",
+      "installer": false,
+      "kit": false
+    },
+    {
+      "repo": "turlamai-labs/schematics",
+      "url": "https://schematics.jrtx.site",
+      "kind": "content",
+      "installer": false,
+      "kit": false
+    },
+    {
+      "repo": "turlamai-labs/fundamentals",
+      "url": "https://fundamentals.jrtx.site",
       "kind": "content",
       "installer": false,
       "kit": false
