@@ -92,6 +92,12 @@
       "installer": false
     },
     {
+      "repo": "turlamai-labs/commerce",
+      "url": "https://commerce.jrtx.site",
+      "kind": "framework",
+      "installer": false
+    },
+    {
       "repo": "turlamai-labs/crucible",
       "url": "https://crucible.jrtx.site",
       "kind": "framework",
