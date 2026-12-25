@@ -36,4 +36,4 @@ for entry in manifest["sites"]:
     print(json.dumps(row), flush=True)
     results.append(row)
     (OUT / "summary.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
-sys.exit(1 if len(results) != 20 or any(r.get("exit") != 0 for r in results) else 0)
+sys.exit(1 if len(results) != len(manifest["sites"]) or any(r.get("exit") != 0 for r in results) else 0)
