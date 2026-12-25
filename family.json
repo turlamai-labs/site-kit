@@ -71,7 +71,8 @@
       "url": "https://pitboard.jrtx.site",
       "kind": "product",
       "installer": false,
-      "kit": false
+      "kit": false,
+      "pages": false
     },
     {
       "repo": "turlamai-labs/rivet",
@@ -138,7 +139,8 @@
       "url": "https://yinwang.jrtx.site",
       "kind": "content",
       "installer": false,
-      "kit": false
+      "kit": false,
+      "portal": false
     },
     {
       "repo": "turlamai-labs/racket-programming",
@@ -183,13 +185,6 @@
       "kit": false
     },
     {
-      "repo": "turlamai-labs/imagebench",
-      "url": "https://jrtx.site/products/binlet/",
-      "kind": "product",
-      "installer": false,
-      "kit": false
-    },
-    {
       "repo": "turlamai-labs/bitsmith",
       "url": "https://bitsmith.jrtx.site",
       "kind": "product",
@@ -229,6 +224,36 @@
       "repo": "turlamai-labs/vernier",
       "url": "https://vernier.jrtx.site",
       "kind": "product",
+      "installer": false
+    },
+    {
+      "repo": "turlamai-labs/troupe",
+      "url": "https://troupe.jrtx.site",
+      "kind": "product",
+      "installer": false
+    },
+    {
+      "repo": "turlamai-labs/jig",
+      "url": "https://jig.jrtx.site",
+      "kind": "product",
+      "installer": false
+    },
+    {
+      "repo": "turlamai-labs/burin",
+      "url": "https://burin.jrtx.site",
+      "kind": "product",
+      "installer": false
+    },
+    {
+      "repo": "turlamai-labs/keel",
+      "url": "https://keel.jrtx.site",
+      "kind": "framework",
+      "installer": false
+    },
+    {
+      "repo": "turlamai-labs/publy-themes",
+      "url": "https://themes.publy.jrtx.site",
+      "kind": "theme",
       "installer": false
     }
   ]
