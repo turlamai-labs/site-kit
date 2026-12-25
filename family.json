@@ -230,6 +230,30 @@
       "url": "https://vernier.jrtx.site",
       "kind": "product",
       "installer": false
+    },
+    {
+      "repo": "turlamai-labs/troupe",
+      "url": "https://troupe.jrtx.site",
+      "kind": "product",
+      "installer": false
+    },
+    {
+      "repo": "turlamai-labs/jig",
+      "url": "https://jig.jrtx.site",
+      "kind": "product",
+      "installer": false
+    },
+    {
+      "repo": "turlamai-labs/burin",
+      "url": "https://burin.jrtx.site",
+      "kind": "product",
+      "installer": false
+    },
+    {
+      "repo": "turlamai-labs/keel",
+      "url": "https://keel.jrtx.site",
+      "kind": "framework",
+      "installer": false
     }
   ]
 }
