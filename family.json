@@ -171,6 +171,18 @@
       "url": "https://netsmith.jrtx.site",
       "kind": "product",
       "installer": false
+    },
+    {
+      "repo": "turlamai-labs/canal",
+      "url": "https://canal.jrtx.site",
+      "kind": "product",
+      "installer": false
+    },
+    {
+      "repo": "turlamai-labs/vernier",
+      "url": "https://vernier.jrtx.site",
+      "kind": "product",
+      "installer": false
     }
   ]
 }
