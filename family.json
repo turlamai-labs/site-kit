@@ -71,7 +71,8 @@
       "url": "https://pitboard.jrtx.site",
       "kind": "product",
       "installer": false,
-      "kit": false
+      "kit": false,
+      "pages": false
     },
     {
       "repo": "turlamai-labs/rivet",
@@ -138,7 +139,8 @@
       "url": "https://yinwang.jrtx.site",
       "kind": "content",
       "installer": false,
-      "kit": false
+      "kit": false,
+      "portal": false
     },
     {
       "repo": "turlamai-labs/racket-programming",
@@ -179,13 +181,6 @@
       "repo": "turlamai-labs/fundamentals",
       "url": "https://fundamentals.jrtx.site",
       "kind": "content",
-      "installer": false,
-      "kit": false
-    },
-    {
-      "repo": "turlamai-labs/imagebench",
-      "url": "https://jrtx.site/products/binlet/",
-      "kind": "product",
       "installer": false,
       "kit": false
     },
@@ -253,6 +248,12 @@
       "repo": "turlamai-labs/keel",
       "url": "https://keel.jrtx.site",
       "kind": "framework",
+      "installer": false
+    },
+    {
+      "repo": "turlamai-labs/publy-themes",
+      "url": "https://themes.publy.jrtx.site",
+      "kind": "theme",
       "installer": false
     }
   ]
