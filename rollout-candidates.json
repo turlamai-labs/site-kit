@@ -108,6 +108,36 @@
       "repo": "turlamai-labs/syncpilot",
       "ref": "1ae8bfc7612f06d17d96dba3b5fcd340197d47a2",
       "dir": "site"
+    },
+    {
+      "repo": "turlamai-labs/iris",
+      "ref": "cbefebcd28c0b74152a6e65eb80edd0a38482bc2",
+      "dir": "site"
+    },
+    {
+      "repo": "turlamai-labs/netsmith",
+      "ref": "fff4164ac707dbbcc484dbb4aa70114615f32051",
+      "dir": "site"
+    },
+    {
+      "repo": "turlamai-labs/commerce",
+      "ref": "2cfb56d38641cbd5d96acb4045f1b7808b8bcf42",
+      "dir": "site"
+    },
+    {
+      "repo": "turlamai-labs/fileboundary",
+      "ref": "8ba72b85e3c95af269a3e9e4cec90a289fd96aa2",
+      "dir": "site"
+    },
+    {
+      "repo": "turlamai-labs/canal",
+      "ref": "178aa9e36145732398caecb16a260a4e4a500b7c",
+      "dir": "site"
+    },
+    {
+      "repo": "turlamai-labs/vernier",
+      "ref": "5750bfeaed2be97770d107d55c88364f919e2839",
+      "dir": "site"
     }
   ]
 }
