@@ -104,6 +104,12 @@
       "installer": false
     },
     {
+      "repo": "turlamai-labs/lemma",
+      "url": "https://lemma.jrtx.site",
+      "kind": "framework",
+      "installer": false
+    },
+    {
       "repo": "turlamai-labs/crucible",
       "url": "https://crucible.jrtx.site",
       "kind": "framework",
