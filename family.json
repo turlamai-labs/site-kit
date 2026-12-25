@@ -135,9 +135,9 @@
       "installer": false
     },
     {
-      "repo": "turlamai-labs/yinwang-archive",
-      "url": "https://yinwang.jrtx.site",
-      "kind": "content",
+      "repo": "turlamai-labs/amber",
+      "url": "https://amber.jrtx.site",
+      "kind": "product",
       "installer": false,
       "kit": false,
       "portal": false
