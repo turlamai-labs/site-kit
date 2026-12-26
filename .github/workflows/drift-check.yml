@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   drift:
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, linux, x64]
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
