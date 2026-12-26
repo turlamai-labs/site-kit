@@ -41,7 +41,7 @@ edge/          dl.jrtx.site 的下载转发节点:一个 Cloudflare Worker,
 
 - `<html data-kit-id="<site-id>">` — 决定每站存储键(`<site-id>-theme`、`<site-id>-lang-override-v2`)。
 - 词典:`<script type="application/json" id="kit-i18n">`,zh 与 en 双词典必须完整;`data-i18n` 只放叶子元素。
-- 下载:`<script type="application/json" id="kit-download">` 声明仓库与资产命名模式。解析器永远不给未知平台默认 macOS;解析不出就回落 Releases 页。
+- 下载:`<script type="application/json" id="kit-download">` 声明仓库与资产命名模式。解析器永远不给未知平台默认 macOS;解析不出就回落 Releases 页。稳定版 latest 优先;仓库只发过预发布(每个产品的首发都是预发布)时,取最新一次已发布的版本。
 - 语言:手动选择优先,否则跟随浏览器语言;`languagechange` 实时生效。
 - 字体与全部资产自托管。禁止引用 Google Fonts 与任何 CDN。
 

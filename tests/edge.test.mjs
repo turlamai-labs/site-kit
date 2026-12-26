@@ -163,6 +163,14 @@ test('buildRelease lists every asset and prefers manifest metadata where present
     const dmg = release.assets[0]; // not an updater artifact: listed, no manifest metadata
     assert.equal(dmg.size, 36300000);
     assert.equal(dmg.sha256, undefined);
+    assert.equal(release.prerelease, false);
+});
+
+test('buildRelease marks a repository whose only release is a pre-release', () => {
+    const listing = parseAssetListing(LISTING_HTML, 'fulcrum', 'v0.20.0');
+    const release = buildRelease('v0.20.0', listing, null, 'fulcrum', ORIGIN, true);
+    assert.equal(release.prerelease, true);
+    assert.equal(release.name, 'v0.20.0'); // no manifest: the tag names the release
 });
 
 // The websites call the edge from another origin, so a browser checks CORS on
