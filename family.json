@@ -263,6 +263,12 @@
       "installer": false
     },
     {
+      "repo": "turlamai-labs/machining",
+      "url": "https://machining.jrtx.site",
+      "kind": "product",
+      "installer": false
+    },
+    {
       "repo": "turlamai-labs/burin",
       "url": "https://burin.jrtx.site",
       "kind": "product",
