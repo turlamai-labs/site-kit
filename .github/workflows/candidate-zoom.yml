@@ -11,7 +11,7 @@ permissions:
   contents: read
 jobs:
   zoom:
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, linux, x64]
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
