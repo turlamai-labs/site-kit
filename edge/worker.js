@@ -196,7 +196,7 @@ export function parseAssetListing(html, repo, tag) {
 }
 
 // Joins the manifest's artifact metadata with the full asset listing.
-export function buildRelease(tag, listing, manifestRelease, repo, origin) {
+export function buildRelease(tag, listing, manifestRelease, repo, origin, prerelease) {
     const byName = new Map((manifestRelease ? manifestRelease.assets : []).map((a) => [a.name, a]));
     const assets = listing.map((entry) => {
         const known = byName.get(entry.name);
@@ -215,7 +215,7 @@ export function buildRelease(tag, listing, manifestRelease, repo, origin) {
         name: (manifestRelease && manifestRelease.name) || tag,
         published_at: manifestRelease && manifestRelease.published_at,
         draft: false,
-        prerelease: false,
+        prerelease: Boolean(prerelease),
         assets
     };
 }
@@ -328,8 +328,23 @@ async function releaseMeta(ctx, token, repo, tag, origin) {
     const hit = await caches.default.match(key);
     if (hit) return { release: await hit.json(), cached: true };
     const path = '/repos/' + ghSlug(repo) + '/releases/' + (tag ? 'tags/' + encodeURIComponent(tag) : 'latest');
-    const response = await api(token, path, { timeoutMs: METADATA_TIMEOUT_MS });
+    let response = await api(token, path, { timeoutMs: METADATA_TIMEOUT_MS });
     console.log('api ' + repo + ' ' + (tag || 'latest') + ' -> ' + response.status);
+    // GitHub's "latest" ignores pre-releases. A repository whose only release
+    // is a pre-release (the family's first release always is) has no "latest",
+    // so the newest published release stands in for it.
+    if (!tag && response.status === 404) {
+        response = await api(token, '/repos/' + ghSlug(repo) + '/releases?per_page=1', { timeoutMs: METADATA_TIMEOUT_MS });
+        console.log('api ' + repo + ' newest -> ' + response.status);
+        if (response.status === 200) {
+            const newest = (await response.json())[0];
+            if (!newest || newest.draft) return null;
+            const body = JSON.stringify(newest);
+            ctx.waitUntil(caches.default.put(key, cachedJson(body, LATEST_TTL)));
+            return { release: newest, cached: false };
+        }
+        return null;
+    }
     if (response.status !== 200) return null;
     const body = await response.text();
     ctx.waitUntil(caches.default.put(key, cachedJson(body, tag ? TAG_TTL : LATEST_TTL)));
@@ -358,7 +373,7 @@ async function handleLatestApi(ctx, repo, origin, token) {
 
         const listing = listingFromApi(apiRelease, repo);
         if (!listing.length) return text(404, 'release not found');
-        const release = buildRelease(apiRelease.tag_name, listing, manifestRelease, repo, origin);
+        const release = buildRelease(apiRelease.tag_name, listing, manifestRelease, repo, origin, apiRelease.prerelease);
         const response = new Response(JSON.stringify(release), {
             headers: {
                 'Content-Type': 'application/json; charset=utf-8',
@@ -394,6 +409,7 @@ async function handleLatestAnonymous(ctx, repo, origin) {
         }
 
         let tag = manifestRelease ? manifestRelease.tag_name : null;
+        let prerelease = false;
         let response = null;
         if (!tag) {
             response = await upstream(GITHUB + '/' + ghSlug(repo) + '/releases/latest',
@@ -403,6 +419,15 @@ async function handleLatestAnonymous(ctx, repo, origin) {
             const candidate = match ? decodeURIComponent(match[1]) : '';
             if (isSegment(candidate)) tag = candidate;
             console.log('latest redirect ' + repo + ' -> ' + response.status + ' ' + location + ' tag=' + tag);
+            // Only pre-releases published so far: GitHub sends no "latest" tag.
+            // The API path knows the newest published release instead.
+            if (!tag && response.status !== 429 && response.status !== 403) {
+                const meta = await releaseMeta(ctx, '', repo, null, origin);
+                if (meta && meta.release && typeof meta.release.tag_name === 'string') {
+                    tag = meta.release.tag_name;
+                    prerelease = Boolean(meta.release.prerelease);
+                }
+            }
         }
         // A GitHub throttle is a transient failure, not a missing release: the
         // website and updaters retry or fall back to GitHub on a 502.
@@ -424,21 +449,17 @@ async function handleLatestAnonymous(ctx, repo, origin) {
 
         let release;
         if (listing.length) {
-            release = buildRelease(tag, listing, manifestRelease, repo, origin);
+            release = buildRelease(tag, listing, manifestRelease, repo, origin, prerelease);
         } else if (manifestRelease) {
             release = manifestRelease;
         } else {
             // Last resort for a release without a manifest when the listing is
             // unavailable. Unauthenticated API calls are rate limited per source
             // address, so callers must still be able to fall back to GitHub.
-            const fallback = await api('', '/repos/' + ghSlug(repo) + '/releases/latest', { timeoutMs: METADATA_TIMEOUT_MS });
-            console.log('api fallback ' + repo + ' -> ' + fallback.status);
-            if (fallback.status !== 200) {
-                return fallback.status === 429 || fallback.status === 403
-                    ? unavailable()
-                    : text(404, 'release not found');
-            }
-            release = releaseFromApi(await fallback.json(), repo, origin);
+            const meta = await releaseMeta(ctx, '', repo, tag, origin);
+            console.log('api fallback ' + repo + ' -> ' + (meta ? 200 : 'miss'));
+            if (!meta) return unavailable();
+            release = releaseFromApi(meta.release, repo, origin);
         }
         if (!release || !release.assets.length) return text(404, 'release not found');
 
