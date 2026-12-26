@@ -119,7 +119,7 @@
     {
       "repo": "turlamai-labs/gptp-studio",
       "url": "https://gptp-studio.jrtx.site",
-      "kind": "framework",
+      "kind": "product",
       "installer": true
     },
     {
@@ -278,13 +278,15 @@
       "repo": "turlamai-labs/keel",
       "url": "https://keel.jrtx.site",
       "kind": "framework",
-      "installer": false
+      "installer": false,
+      "kit": false
     },
     {
       "repo": "turlamai-labs/publy-themes",
       "url": "https://themes.publy.jrtx.site",
       "kind": "theme",
-      "installer": false
+      "installer": false,
+      "kit": false
     }
   ]
 }
