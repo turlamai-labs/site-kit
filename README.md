@@ -41,7 +41,7 @@ Then rework the site's `index.html` onto the template skeleton (nav / hero / fea
 
 - `<html data-kit-id="<site-id>">` — drives the per-site storage keys (`<site-id>-theme`, `<site-id>-lang-override-v2`).
 - Dictionaries: `<script type="application/json" id="kit-i18n">` with complete `zh` and `en` objects. `data-i18n` goes on leaf elements only.
-- Downloads: `<script type="application/json" id="kit-download">` with the repo and asset naming patterns. The resolver never defaults an unknown platform to macOS; unresolvable CTAs fall back to the Releases page.
+- Downloads: `<script type="application/json" id="kit-download">` with the repo and asset naming patterns; an optional `"tagPrefix"` pins one release series of a repository that ships several (`"desktop"` resolves `desktop-v*` only). The resolver never defaults an unknown platform to macOS; unresolvable CTAs fall back to the Releases page.
 - Language: stored override wins, otherwise the browser locale; `languagechange` is honored live.
 - Fonts and all assets are self-hosted. Never reference Google Fonts or any CDN.
 
