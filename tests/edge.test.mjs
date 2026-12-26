@@ -2,6 +2,7 @@
 // Run: node --test tests/edge.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { readFile } from 'node:fs/promises';
 
 import worker, { buildRelease, cors, listingFromApi, parseAssetListing, parsePath, releaseFromApi, releaseFromManifest } from '../edge/worker.js';
 
@@ -203,4 +204,44 @@ test('a cached response with read-only headers still gets the CORS header', asyn
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('Access-Control-Allow-Origin'), '*');
     assert.deepEqual(await response.json(), { tag_name: 'v1' });
+});
+
+// The download resolver in dist/family.js is a browser script; its release-tag
+// parser is pure, so it is lifted out of the source text for a unit test.
+const familySrc = await readFile(new URL('../dist/family.js', import.meta.url), 'utf8');
+function lift(name) {
+    const m = familySrc.match(new RegExp('        function ' + name + '\\([^)]*\\) \\{[\\s\\S]*?\\n        \\}'));
+    assert.ok(m, name + ' is defined in family.js');
+    return m[0];
+}
+const VER_RE = /^v?(\d+\.\d+\.\d+)$/;
+const parserSource = 'var VER_RE = /' + VER_RE.source + '/;\n' + lift('escapeRe') + '\n' + lift('releaseVersion') + '\nreturn releaseVersion;';
+const parser = config => new Function('config', parserSource)(config);
+
+test('without tagPrefix only plain version tags resolve', () => {
+    const v = parser({});
+    assert.equal(v('v1.2.3'), '1.2.3');
+    assert.equal(v('1.2.3'), '1.2.3');
+    // A repository that ships several release series must not resolve the
+    // "latest" release of another series.
+    assert.equal(v('desktop-v0.1.1'), null);
+    assert.equal(v('cli-v1.1.0'), null);
+    assert.equal(v('v1.2.3-rc1'), null);
+    assert.equal(v(''), null);
+});
+
+test('tagPrefix pins one release series of a multi-product repository', () => {
+    const v = parser({ tagPrefix: 'desktop' });
+    assert.equal(v('desktop-v0.1.1'), '0.1.1');
+    assert.equal(v('cli-v1.1.0'), null);
+    assert.equal(v('server-v0.2.8'), null);
+    assert.equal(v('v0.1.1'), null);
+    assert.equal(v('desktop-v0.1.1-rc1'), null);
+    assert.equal(v('desktopx-v0.1.1'), null);
+});
+
+test('a tagPrefix is matched literally', () => {
+    const v = parser({ tagPrefix: 'desk.top' });
+    assert.equal(v('desk.top-v0.1.0'), '0.1.0');
+    assert.equal(v('deskXtop-v0.1.0'), null);
 });

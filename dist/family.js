@@ -215,6 +215,10 @@
            "assets": { "mac": "<name>-{v}-macos-{arch}.dmg", ... },
            "archMap": { "linux": { "x64": "x86_64", "arm64": "aarch64" } } }
        Patterns may use {v} (version, no leading v) and {arch}.
+       Optional "tagPrefix" pins one release series of a repository that
+       ships several (Publy: desktop-v*, cli-v*, server-v*): only
+       "<tagPrefix>-v<version>" tags resolve, so the "latest" release of
+       another series never hands visitors the wrong package.
        Policy: Windows UA always wins; unknown OS never defaults to mac —
        the CTA falls back to the Releases page instead of the wrong package.
        Sources: the family download edge (dl.jrtx.site, served by
@@ -226,9 +230,22 @@
         var resolved = { mac: null, win: null, linux: null };
         var arch = { mac: 'arm64', win: 'x64', linux: 'x64' };
         var os = null;
-        var VER_RE = /^v?\d+\.\d+\.\d+$/;
+        var VER_RE = /^v?(\d+\.\d+\.\d+)$/;
         var GITHUB = 'https://github.com';
         var MIRROR = (config && config.mirror) || 'https://dl.jrtx.site';
+
+        function escapeRe(value) {
+            return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+        // The version of a stable release tag, or null when the tag belongs
+        // to another release series (or is not a plain version).
+        function releaseVersion(tag) {
+            if (!tag) return null;
+            var m = config.tagPrefix
+                ? tag.match(new RegExp('^' + escapeRe(config.tagPrefix) + '-v(\\d+\\.\\d+\\.\\d+)$'))
+                : tag.match(VER_RE);
+            return m ? m[1] : null;
+        }
 
         function detectOS(ua) {
             if (/Windows NT|Windows Phone|Windows CE/i.test(ua)) return 'win';
@@ -290,8 +307,8 @@
 
         function resolveFromRelease(data, base) {
             var tag = data && data.tag_name;
-            if (!tag || data.draft || data.prerelease || !VER_RE.test(tag)) return false;
-            var version = tag.replace(/^v/, '');
+            var version = releaseVersion(tag);
+            if (!version || data.draft || data.prerelease) return false;
             var assets = data.assets || [];
             var any = false;
             ['mac', 'win', 'linux'].forEach(function (p) {
