@@ -57,8 +57,16 @@
             storageSet(THEME_KEY, next);
             apply(next);
         }
+        // Resolve the initial theme: an explicit pre-paint on <html> wins,
+        // then the visitor's persisted choice, then the system scheme.
+        function initial() {
+            if (docEl.dataset.theme === 'dark' || docEl.dataset.theme === 'light') return docEl.dataset.theme;
+            var stored = storageGet(THEME_KEY);
+            if (stored === 'dark' || stored === 'light') return stored;
+            return systemDark ? 'dark' : 'light';
+        }
         function bind() {
-            apply(docEl.dataset.theme === 'dark' ? 'dark' : 'light');
+            apply(initial());
             var btn = document.querySelector('.kit-theme-toggle');
             if (btn) btn.addEventListener('click', toggle);
             // System scheme changes only matter when the user has not chosen.
