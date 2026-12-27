@@ -132,7 +132,7 @@
       "repo": "turlamai-labs/fileboundary",
       "url": "https://fileboundary.jrtx.site",
       "kind": "product",
-      "installer": false
+      "installer": true
     },
     {
       "repo": "turlamai-labs/amber",
@@ -230,7 +230,7 @@
       "repo": "turlamai-labs/troupe",
       "url": "https://troupe.jrtx.site",
       "kind": "product",
-      "installer": false
+      "installer": true
     },
     {
       "repo": "turlamai-labs/jig",

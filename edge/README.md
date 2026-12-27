@@ -8,7 +8,7 @@ not depend on github.com, which is slow or unreachable from mainland China.
 
 | Route | Behaviour |
 | --- | --- |
-| `/turlamai-labs/<repo>/releases/latest.json` | The latest stable release in the GitHub API "release" shape: tag and exact sizes/SHA256 from the signed update manifest, plus every asset of the release (the manifest alone lacks the macOS dmg). Cached for 5 minutes. |
+| `/turlamai-labs/<repo>/releases/latest.json` | The latest stable release (or the newest pre-release while a repository has nothing stable yet) in the GitHub API "release" shape: tag and exact sizes/SHA256 from the signed update manifest, plus every asset of the release (the manifest alone lacks the macOS dmg). Cached for 5 minutes. |
 | `/turlamai-labs/<repo>/releases/download/<tag>/<file>` | The release asset, streamed from GitHub and cached at the edge for 30 days. |
 | `/turlamai-labs/<repo>/releases/latest/download/<file>` | Same, resolved against GitHub's "latest" release and cached for 5 minutes. |
 
