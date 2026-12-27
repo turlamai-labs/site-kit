@@ -2,27 +2,27 @@
   "sites": [
     {
       "repo": "turlamai-labs/turlamai.github.io",
-      "ref": "2311abca888f27160e32df36efec56aba3659a51",
+      "ref": "48649fd8716a31ddd3724463a4d788f61f6c0f28",
       "dir": "."
     },
     {
       "repo": "turlamai-labs/autarx",
-      "ref": "75a1d64b7c4195ba8ec6cb2274d0900b4350f552",
+      "ref": "868102460ca0c4c116840b22721c03b659028246",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/movebit",
-      "ref": "8f9e1807bb7b9de9ff103aed973bac03230c1786",
+      "ref": "b2451091a83b0c6f35fffc096ee11c20e162e00e",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/glaze",
-      "ref": "c7e6285c4375711ab1e5e56bc186aa3b0eb8cff7",
+      "ref": "ebb27e15e38adaa560e4be398a6ac327ef5752ef",
       "dir": "docs"
     },
     {
       "repo": "turlamai-labs/publy",
-      "ref": "8dd666d05e2f5aafc6ebb2bae2c76504c2bed913",
+      "ref": "a3a2d9a6a4808f3934faaa92e7b71eb41cd21e17",
       "dir": "docs",
       "theme_pages": [
         "hosted.html",
@@ -36,157 +36,157 @@
     },
     {
       "repo": "turlamai-labs/threadly",
-      "ref": "0101dc02e1a67b63a800405c6c0d1bd1a7a76d3e",
+      "ref": "f0403505666a449aa3702d54264e172246698aa9",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/loom",
-      "ref": "6b58d0ca866d428ac88eaafa5a8e4e9ac143560f",
+      "ref": "942636a8464b6bc21ea7e91789bf51be4469f919",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/postly",
-      "ref": "b6ecef0011b0d871397bbff989481aef2abcbf33",
+      "ref": "ce5f85797e058eaa4c366b771c2eb72b2b9d367e",
       "dir": "docs"
     },
     {
       "repo": "turlamai-labs/taskly",
-      "ref": "aa286abfcb6d91cbbeabe84c068662cde2b0cc2a",
+      "ref": "c9712116d841e434222f3592abf097c2737ccd19",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/fulcrum",
-      "ref": "aea9ad43aaf701c2aa42356d33772521687e7cc9",
+      "ref": "76d1ab492e67e859da0f86f96bf9a071ea26bc88",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/booklight",
-      "ref": "35edb9738aded3771edc6e38fe83665ec0201b5b",
+      "ref": "b18737c8407c3052f4796a32f0fcbfe076ab60b5",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/podlens",
-      "ref": "b92bfff6d9f4e1621c5dbc2d641a0aed539efaa7",
+      "ref": "e434f03fe256338159f24b8a5d165ababf055f50",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/hackdigest",
-      "ref": "b0f03f13268ba098f90b8c967dd636a585905dad",
+      "ref": "fc4d957615d0b854ab467fca0128dd0e68b43874",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/patchbay",
-      "ref": "b2782e82b51e053aa71420d36148dab2f32a87bf",
+      "ref": "46d2bbf5df19139720656af70c219efe41d6a779",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/crucible",
-      "ref": "520ec63aaedcea0077242cb7f02c1f621e0ff025",
+      "ref": "92eb17419bf8be6fbf215aa6061cda7373464a1b",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/gptp-studio",
-      "ref": "9f9e026f606f9d3a48b135d7143be873ac391716",
+      "ref": "b294f655d4c1ff86b275fec068f5011641cda36a",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/bitsmith",
-      "ref": "854c6492216f3c100dcd6b0914cd13864143c144",
+      "ref": "363332e162374559526c68d71309f5f309b4414b",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/rivet",
-      "ref": "8083fc11acf81f6c168be2b062a323ca87493d2f",
+      "ref": "5b30948b7350ebeccde6863e666d9cb59adb8f7e",
       "dir": "docs"
     },
     {
       "repo": "turlamai-labs/permit",
-      "ref": "33505e07ae69b6f8959b96c09ccb87f90715ff76",
+      "ref": "6f9070158a00d80252f180839b6c18b813a5ceae",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/syncpilot",
-      "ref": "81843bc51c8c2477af8dcd16aa7facf803551e8b",
+      "ref": "3923b19043a22e339ba67b3dfacbde2f74bf9a37",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/iris",
-      "ref": "23e094c0f73188ae2cfcf40f43e3a3bae1f2cfba",
+      "ref": "0714821c5e4028eae532f984a0d23c326153a2fb",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/netsmith",
-      "ref": "529bd80872bafd9e1431a584fc1a0787901249d5",
+      "ref": "7b20e245968aeb9e39f29ac24019a447c0c2e59d",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/commerce",
-      "ref": "503fa9cf4080b8c1040c80e2d65fcc4843563ed3",
+      "ref": "3d84741523d50e226b160ec3cbf638722a6af620",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/vernier",
-      "ref": "ea6c0601af7a9446f8d7b9e8c751f19573c5b836",
+      "ref": "3d803dc8880ab1d46dae9ee5618c1f13ef5b735e",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/troupe",
-      "ref": "9c6f455d9a8077cb9e790cecd63c60c3f8dab482",
+      "ref": "2bd2dc7f8c41e6ab119aeee9b3279eda9230dc75",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/folio",
-      "ref": "d556d38bfa0b2c47a48f1e2731b2f4a2fbd3048f",
+      "ref": "b284b7f8d03c08712310af4a1856f0e75a5f7175",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/lemma",
-      "ref": "945d2cd3f7da454eeeb1dc0119e06015e15fe6af",
+      "ref": "c482ac0ebb6b1dc7aea067f0cebf14d604b4631a",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/fileboundary",
-      "ref": "9fa99f68410bd7e5318bca0f8f82f2f40d146c7c",
+      "ref": "273b2ac86de96304cfcafd6937889b45b88a550b",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/canal",
-      "ref": "e2a95362e099d2c1a01ba1c358a93ac74b1faf85",
+      "ref": "e1e629a3da924bc26a57a98b73145dc0683eabf1",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/jig",
-      "ref": "4bc6742f4835b4122297e6425061b20c7f4efe05",
+      "ref": "e4c391f1eb9196ccb2567db12870387d1e176720",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/chassis",
-      "ref": "be672e8058b0fd2bf2110eef2187a0844db78a49",
+      "ref": "1f4e8686b91c026e8c0f6eb13178b8d79206a48e",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/powertrain",
-      "ref": "c773b70fc3273d0643ac7fb809738edd0485ad59",
+      "ref": "d3a56293cc7ef2cb894fea6fcfc0201ea92f35ab",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/casting",
-      "ref": "ea400c52d3e90f40dbf67858c537e28aa81b5512",
+      "ref": "654848d2d1c7cb18f7e8003ca51f733c5171e065",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/dispatch",
-      "ref": "08077d6994805c069fd43d56c02e3fe8607361b2",
+      "ref": "1d5319e8450a28ea6f83a0d9e88ba70d1ada9051",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/machining",
-      "ref": "d27772cbb02141d7d4bbf56ae4b2e55b465960ee",
+      "ref": "74b01fe2f75445e004a6eaf52030b1d667dd5443",
       "dir": "site"
     },
     {
       "repo": "turlamai-labs/burin",
-      "ref": "c3ce0953686c9090ad4c772e5df8909807823b9e",
+      "ref": "15059d0b212277b1698d4e7d0d0862c4b8258393",
       "dir": "site"
     }
   ]
