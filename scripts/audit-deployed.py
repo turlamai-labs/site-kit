@@ -58,7 +58,9 @@ def audit(sites, assets, fetch=download):
                 else:
                     result["blocked"].append(f"{repo} {name}: unavailable ({exc})")
                 continue
-            if actual != expected:
+            # Line endings differ between a Windows checkout (CRLF) and the
+            # sites built from a git fetch on Linux (LF); compare content only.
+            if actual.replace(b"\r\n", b"\n") != expected.replace(b"\r\n", b"\n"):
                 ok = False
                 result["drift"].append(
                     f"{repo} {name}: SHA-256 {hashlib.sha256(actual).hexdigest()} "
