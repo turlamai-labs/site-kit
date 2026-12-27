@@ -133,6 +133,61 @@
       "repo": "turlamai-labs/troupe",
       "ref": "9c6f455d9a8077cb9e790cecd63c60c3f8dab482",
       "dir": "site"
+    },
+    {
+      "repo": "turlamai-labs/folio",
+      "ref": "d556d38bfa0b2c47a48f1e2731b2f4a2fbd3048f",
+      "dir": "site"
+    },
+    {
+      "repo": "turlamai-labs/lemma",
+      "ref": "945d2cd3f7da454eeeb1dc0119e06015e15fe6af",
+      "dir": "site"
+    },
+    {
+      "repo": "turlamai-labs/fileboundary",
+      "ref": "9fa99f68410bd7e5318bca0f8f82f2f40d146c7c",
+      "dir": "site"
+    },
+    {
+      "repo": "turlamai-labs/canal",
+      "ref": "e2a95362e099d2c1a01ba1c358a93ac74b1faf85",
+      "dir": "site"
+    },
+    {
+      "repo": "turlamai-labs/jig",
+      "ref": "4bc6742f4835b4122297e6425061b20c7f4efe05",
+      "dir": "site"
+    },
+    {
+      "repo": "turlamai-labs/chassis",
+      "ref": "be672e8058b0fd2bf2110eef2187a0844db78a49",
+      "dir": "site"
+    },
+    {
+      "repo": "turlamai-labs/powertrain",
+      "ref": "c773b70fc3273d0643ac7fb809738edd0485ad59",
+      "dir": "site"
+    },
+    {
+      "repo": "turlamai-labs/casting",
+      "ref": "ea400c52d3e90f40dbf67858c537e28aa81b5512",
+      "dir": "site"
+    },
+    {
+      "repo": "turlamai-labs/dispatch",
+      "ref": "08077d6994805c069fd43d56c02e3fe8607361b2",
+      "dir": "site"
+    },
+    {
+      "repo": "turlamai-labs/machining",
+      "ref": "d27772cbb02141d7d4bbf56ae4b2e55b465960ee",
+      "dir": "site"
+    },
+    {
+      "repo": "turlamai-labs/burin",
+      "ref": "c3ce0953686c9090ad4c772e5df8909807823b9e",
+      "dir": "site"
     }
   ]
 }
