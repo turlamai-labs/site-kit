@@ -160,31 +160,6 @@
       "dir": "site"
     },
     {
-      "repo": "turlamai-labs/chassis",
-      "ref": "1f4e8686b91c026e8c0f6eb13178b8d79206a48e",
-      "dir": "site"
-    },
-    {
-      "repo": "turlamai-labs/powertrain",
-      "ref": "d3a56293cc7ef2cb894fea6fcfc0201ea92f35ab",
-      "dir": "site"
-    },
-    {
-      "repo": "turlamai-labs/casting",
-      "ref": "fc9658c8c5cbd7f6d52c9ee7208f56305e298260",
-      "dir": "site"
-    },
-    {
-      "repo": "turlamai-labs/dispatch",
-      "ref": "708e611aa145cbd0e964de2d8707bb444a979d69",
-      "dir": "site"
-    },
-    {
-      "repo": "turlamai-labs/machining",
-      "ref": "61b49d7e024bdb00346f5c3186bfd944ad5f77d8",
-      "dir": "site"
-    },
-    {
       "repo": "turlamai-labs/burin",
       "ref": "15059d0b212277b1698d4e7d0d0862c4b8258393",
       "dir": "site"
