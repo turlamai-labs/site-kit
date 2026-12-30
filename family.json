@@ -259,6 +259,12 @@
       "kit": false
     },
     {
+      "repo": "turlamai-labs/rosetta",
+      "url": "https://rosetta.jrtx.site",
+      "kind": "framework",
+      "installer": false
+    },
+    {
       "repo": "turlamai-labs/publy-themes",
       "url": "https://themes.publy.jrtx.site",
       "kind": "theme",

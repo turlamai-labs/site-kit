@@ -2,7 +2,7 @@
   "sites": [
     {
       "repo": "turlamai-labs/turlamai.github.io",
-      "ref": "7c2171abe8ad8d1ab710b96ff7b824d25f6fcca0",
+      "ref": "48649fd8716a31ddd3724463a4d788f61f6c0f28",
       "dir": "."
     },
     {
@@ -146,7 +146,7 @@
     },
     {
       "repo": "turlamai-labs/fileboundary",
-      "ref": "8a8cec26b6ba53733dc3974630f820a12878e590",
+      "ref": "273b2ac86de96304cfcafd6937889b45b88a550b",
       "dir": "site"
     },
     {
@@ -177,6 +177,11 @@
     {
       "repo": "turlamai-labs/yardstick",
       "ref": "be8d8028bc15616e4f73d67429649b7f44c27b09",
+      "dir": "site"
+    },
+    {
+      "repo": "turlamai-labs/rosetta",
+      "ref": "07da9af484fde0b2380d8cf1f1b5da37e68fb859",
       "dir": "site"
     }
   ]
