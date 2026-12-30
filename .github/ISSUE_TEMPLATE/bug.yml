@@ -1,0 +1,58 @@
+name: Bug report
+description: Report a reproducible defect in this repository.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not report suspected security vulnerabilities here. Use GitHub's
+        private vulnerability reporting (see SECURITY.md) instead.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Release version, or the commit SHA for a checkout.
+      placeholder: 0.1.0 or commit SHA
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - macOS
+        - Windows
+        - Linux
+        - Multiple platforms
+        - Platform-independent
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction
+      description: Minimal example, exact commands, and the observed result.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: |
+        Relevant output. Redact user paths, hostnames, credentials and
+        application data before posting.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Confirmations
+      options:
+        - label: I removed credentials, personal paths and application data from this report.
+          required: true
