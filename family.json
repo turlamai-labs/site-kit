@@ -185,6 +185,13 @@
       "kit": false
     },
     {
+      "repo": "turlamai-labs/firmware",
+      "url": "https://firmware.jrtx.site",
+      "kind": "content",
+      "installer": false,
+      "kit": false
+    },
+    {
       "repo": "turlamai-labs/bitsmith",
       "url": "https://bitsmith.jrtx.site",
       "kind": "product",
