@@ -264,6 +264,27 @@
       "kind": "theme",
       "installer": false,
       "kit": false
+    },
+    {
+      "repo": "turlamai-labs/anvil",
+      "url": "https://anvil.jrtx.site",
+      "kind": "product",
+      "installer": false,
+      "kit": false
+    },
+    {
+      "repo": "turlamai-labs/ledger",
+      "url": "https://ledger.jrtx.site",
+      "kind": "product",
+      "installer": false,
+      "kit": false
+    },
+    {
+      "repo": "turlamai-labs/yardstick",
+      "url": "https://yardstick.jrtx.site",
+      "kind": "product",
+      "installer": false,
+      "kit": false
     }
   ]
 }
