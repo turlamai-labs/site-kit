@@ -285,6 +285,12 @@
       "kind": "product",
       "installer": false,
       "kit": false
+    },
+    {
+      "repo": "turlamai-labs/rosetta",
+      "url": "https://rosetta.jrtx.site",
+      "kind": "product",
+      "installer": false
     }
   ]
 }
