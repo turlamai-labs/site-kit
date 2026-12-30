@@ -56,7 +56,7 @@
     },
     {
       "repo": "turlamai-labs/fulcrum",
-      "ref": "76d1ab492e67e859da0f86f96bf9a071ea26bc88",
+      "ref": "04196b78aea24f1876af8b008b7148a0a13c5d34",
       "dir": "site"
     },
     {
@@ -131,7 +131,7 @@
     },
     {
       "repo": "turlamai-labs/troupe",
-      "ref": "2bd2dc7f8c41e6ab119aeee9b3279eda9230dc75",
+      "ref": "2ad59536089c231e334357bbe5d39f34e9777440",
       "dir": "site"
     },
     {
@@ -146,7 +146,7 @@
     },
     {
       "repo": "turlamai-labs/fileboundary",
-      "ref": "8a8cec26b6ba53733dc3974630f820a12878e590",
+      "ref": "c81a9ab77069f6cd701433c1e4f326a0dba271bd",
       "dir": "site"
     },
     {
